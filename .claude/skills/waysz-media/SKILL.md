@@ -121,8 +121,10 @@ ffmpeg -i BlackMarble_2016_01deg.jpg -vf "scale=2048:1024:flags=lanczos" -c:v li
 that act rendered in OUR palette (sky accent on Visa — never reuse a WaysZ still, it is amber). The acts keep their
 dev poster switches (`?globe=poster`, `?scales=poster`, `?gala=curtain|hall`, `?sky=…`); WaysZ's render scripts
 (`scripts/render-*-still.mjs` in the WaysZ repo) show how to screenshot them. Re-render whenever the palette or the
-act changes, convert to WebP (quality 80). The Home paper world has its own: `node scripts/render-paper-still.mjs`
-(dev server running; writes `public/media/img/paper-*.webp`). The Visa Services page uses real footage instead: its
+act changes, convert to WebP (quality 80). The Home cabin has its own: `node scripts/render-cabin-still.mjs`
+(dev server running; writes `public/media/img/cabin-hero(-m)` · `cabin-wide(-m).webp`). Its loops (`cabin-<view>.mp4`
+1080×1080 + `-m.mp4` 720×1080 + posters of the same size) are seamless: a crossfade where the camera is still, an eased
+forward-and-back time warp where it drifts (a crossfade would show a double image). The Visa Services page uses real footage instead: its
 posters are frame 1 of each chapter video (`public/media/video/airport-*-poster*.webp`).
 
 **Environment light for 3D** — a Poly Haven HDRI (CC0), 1k download, scaled small (reflections on rough metal need

@@ -1,12 +1,14 @@
 ---
 /**
  * Home §1.5e «لماذا WaysZ Visa؟» — «أكثر من تجهيز أوراق» + text + the five points of brief v3 §4 1.5e.
- * Scene: motion/scenes/paper-why.ts. Not a grid of cards: the five points are the rows of one sheet, torn along
- * perforated lines. Wide screens: the heading stays beside the sheet (CSS sticky). As each row crosses the screen its
- * perforation runs across from the reading side (scrubbed) and its icon — our own line drawing — draws itself.
- * No JS: every row drawn.
+ * Scene: motion/scenes/home-why.ts. A real glass terminal, softly lit, holds the screen behind the section (CSS sticky);
+ * the five points are glass rows over it. As each row comes in, a line of light runs across its top from the reading side
+ * and its icon — our own line drawing — draws itself (scrubbed). Wide screens: the heading stays beside the rows.
+ * No JS: every row drawn. Photo (Pexels): docs/media-credits.md.
  */
+import { Image } from 'astro:assets';
 import type { Lang } from '../../i18n';
+import terminal from '../../assets/media/home-glass-terminal.jpg';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -43,20 +45,25 @@ const icons = [
   'M24 5 39 11v11c0 10-7 17-15 21C16 39 9 32 9 22V11zM18 24h12v9H18zM20 24v-3a4 4 0 0 1 8 0v3',
 ];
 ---
-<section class="pwhy section" data-scene="paper-why" data-waypoint aria-labelledby="pwhy-title">
-  <div class="container pwhy__in">
-    <header class="pwhy__head">
-      <h2 class="pwhy__title" id="pwhy-title">{copy.title}</h2>
-      <p class="pwhy__text">{copy.text}</p>
+<section class="hwhy theme-dark" data-scene="home-why" data-waypoint aria-labelledby="hwhy-title">
+  <div class="hwhy__bg" aria-hidden="true">
+    <div class="hwhy__photo">
+      <Image src={terminal} alt="" widths={[480, 800, 1200]} sizes="(min-width: 1024px) 84vw, 100vw" format="webp" quality={52} loading="lazy" decoding="async" />
+    </div>
+  </div>
+  <div class="container hwhy__in">
+    <header class="hwhy__head">
+      <h2 class="hwhy__title" id="hwhy-title">{copy.title}</h2>
+      <p class="hwhy__text">{copy.text}</p>
     </header>
-    <ul class="pwhy__sheet" role="list">
+    <ul class="hwhy__rows" role="list">
       {copy.items.map(([title, text], i) => (
-        <li class="pwhy__row">
-          <span class="pwhy__perf" aria-hidden="true"></span>
-          <svg class="pwhy__icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d={icons[i]} /></svg>
-          <div class="pwhy__body">
-            <h3 class="pwhy__name">{title}</h3>
-            <p class="pwhy__line">{text}</p>
+        <li class="hwhy__row">
+          <span class="hwhy__line" aria-hidden="true"></span>
+          <svg class="hwhy__icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d={icons[i]} /></svg>
+          <div class="hwhy__body">
+            <h3 class="hwhy__name">{title}</h3>
+            <p class="hwhy__desc">{text}</p>
           </div>
         </li>
       ))}
@@ -65,47 +72,44 @@ const icons = [
 </section>
 
 <style>
-  .pwhy { background: var(--color-bg-alt); }
-  .pwhy__in { display: grid; gap: var(--space-7); }
-  .pwhy__title { font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem); line-height: 1.25; max-width: 14ch; }
-  :global([dir='rtl']) .pwhy__title { line-height: 1.4; }
-  .pwhy__text { margin-block-start: var(--space-4); max-width: 40ch; font-size: var(--text-lg); line-height: 1.85; color: var(--color-ink-muted); }
+  .hwhy { position: relative; isolation: isolate; }
+  /* the photo holds the screen while the rows scroll over it (CSS sticky); a navy veil keeps every word AA */
+  .hwhy__bg { position: absolute; inset: 0; z-index: -1; }
+  .hwhy__photo { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+  .hwhy__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .hwhy__photo::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 78%, transparent) 22%, color-mix(in srgb, var(--color-bg) 74%, transparent) 78%, var(--color-bg) 100%);
+  }
+  .hwhy__in { display: grid; gap: var(--space-7); padding-block: var(--section-y); }
+  .hwhy__title { font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem); line-height: 1.25; max-width: 14ch; }
+  :global([dir='rtl']) .hwhy__title { line-height: 1.4; }
+  .hwhy__text { margin-block-start: var(--space-4); max-width: 40ch; font-size: var(--text-lg); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 86%, transparent); }
 
-  /* the sheet: one paper, its rows torn along perforations */
-  .pwhy__sheet {
-    position: relative; padding: var(--space-3) var(--space-6); border-radius: var(--radius-lg);
-    background: var(--color-surface); box-shadow: var(--shadow-md);
+  .hwhy__rows { display: grid; gap: var(--space-4); }
+  .hwhy__row {
+    position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; gap: var(--space-5); align-items: start;
+    padding: var(--space-6); border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
   }
-  .pwhy__row { position: relative; display: grid; grid-template-columns: auto 1fr; gap: var(--space-5); align-items: start; padding-block: var(--space-6); }
-  .pwhy__perf {
-    position: absolute; inset-inline: 0; top: 0; height: 0;
-    border-block-start: 2px dashed color-mix(in srgb, var(--color-ink) 18%, transparent);
-    transform-origin: 0 50%;
+  /* the line of light across the row's top edge (drawn from the reading side by the scene) */
+  .hwhy__line {
+    position: absolute; inset-inline: 0; top: 0; height: 1px; transform-origin: 0 50%;
+    background: linear-gradient(to right, transparent, var(--color-accent) 30%, color-mix(in srgb, var(--color-accent) 40%, var(--color-ink)) 70%, transparent);
   }
-  :global([dir='rtl']) .pwhy__perf { transform-origin: 100% 50%; }
-  .pwhy__row:first-child .pwhy__perf { display: none; }
-  /* the two punched notches at each end of a perforation */
-  .pwhy__row:not(:first-child)::before, .pwhy__row:not(:first-child)::after {
-    content: ''; position: absolute; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-bg-alt);
-  }
-  .pwhy__row:not(:first-child)::before { inset-inline-start: calc(-1 * var(--space-6) - 9px); }
-  .pwhy__row:not(:first-child)::after { inset-inline-end: calc(-1 * var(--space-6) - 9px); }
-  .pwhy__icon { width: 3rem; height: 3rem; fill: none; stroke: var(--color-accent-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .pwhy__name { font-size: var(--text-xl); line-height: 1.4; }
-  .pwhy__line { margin-block-start: var(--space-2); color: var(--color-ink-muted); line-height: 1.8; max-width: 52ch; }
+  :global([dir='rtl']) .hwhy__line { transform-origin: 100% 50%; }
+  .hwhy__icon { width: 2.75rem; height: 2.75rem; fill: none; stroke: var(--color-accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .hwhy__name { font-size: var(--text-xl); line-height: 1.4; }
+  .hwhy__desc { margin-block-start: var(--space-2); color: color-mix(in srgb, var(--color-ink) 84%, transparent); line-height: 1.8; max-width: 52ch; }
 
   @media (max-width: 639px) {
-    .pwhy__sheet { padding-inline: var(--space-5); }
-    .pwhy__row:not(:first-child)::before { inset-inline-start: calc(-1 * var(--space-5) - 9px); }
-    .pwhy__row:not(:first-child)::after { inset-inline-end: calc(-1 * var(--space-5) - 9px); }
-    .pwhy__row { gap: var(--space-4); }
-    .pwhy__icon { width: 2.5rem; height: 2.5rem; }
+    .hwhy__row { gap: var(--space-4); padding: var(--space-5); }
+    .hwhy__icon { width: 2.25rem; height: 2.25rem; }
   }
   @media (min-width: 1024px) {
-    .pwhy__in { grid-template-columns: 1fr 1.35fr; gap: var(--space-9); align-items: start; }
-    .pwhy__head { position: sticky; top: calc(76px + var(--space-7)); }
-    .pwhy__sheet { padding-inline: var(--space-7); }
-    .pwhy__row:not(:first-child)::before { inset-inline-start: calc(-1 * var(--space-7) - 9px); }
-    .pwhy__row:not(:first-child)::after { inset-inline-end: calc(-1 * var(--space-7) - 9px); }
+    .hwhy__in { grid-template-columns: 1fr 1.35fr; gap: var(--space-9); align-items: start; }
+    .hwhy__head { position: sticky; top: calc(76px + var(--space-7)); }
   }
 </style>

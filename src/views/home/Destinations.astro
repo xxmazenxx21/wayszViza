@@ -3,17 +3,20 @@
  * Home §1.6b «الوجهات التي نعمل عليها» — «وجهات نرافقك إليها» + text + the countries of brief v3 §1.6b grouped by region
  * (src/data/destinations.ts; names from src/lib/countries.ts, the brief's overrides included). Every name is a link to the
  * consultation form with the country prefilled (`?destination=<ISO>`).
- * The night Earth of the visa template (act `atlas`, «network» mood) turns behind it in the Home's own stage host
- * (`.hatlas__stage`, views/HomePage.astro): scene home-destinations — one sticky screen with a rest per region; the camera
- * flies to the region and rests while its name and countries light up here. A focused link brings its region on screen.
- * css tier: the still globe (`atlas-network`) behind the same rests. No JS: every region and its countries in a list.
+ * Back at the window seat (act `cabin`, mode window, in the stage host `.hwin__stage` of views/HomePage.astro): scene
+ * home-destinations — one sticky screen with a rest per region; outside the window the view crossfades to a real loop of
+ * that region (Paris · Manhattan · Sydney harbour · KL Tower · a Caribbean shore; both European rows look out on Europe)
+ * while its name and countries light up beside the glass. A focused link brings its region on screen.
+ * css tier: the region's poster in a CSS window, the same rests. No JS: every region and its countries in a list.
  */
+import Window from './Window.astro';
+import { cabinPosterPaths } from './cabin-media';
 import { regions } from '../../data/destinations';
 import { countries } from '../../lib/countries';
 import { localizePath, type Lang } from '../../i18n';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; views: string[] }
+const { lang, views } = Astro.props;
 const form = localizePath('/consultation/', lang);
 const copy = {
   ar: {
@@ -27,8 +30,8 @@ const copy = {
     hint: 'Choose your destination and we’ll open your consultation request with it.',
   },
 }[lang];
-const list = regions.map((r) => ({
-  id: r.id, label: r.label[lang],
+const list = regions.map((r, i) => ({
+  id: r.id, label: r.label[lang], media: cabinPosterPaths(views[i] ?? 'sky'),
   countries: countries(r.countries, lang).map((c) => ({ ...c, href: `${form}?destination=${c.code}` })),
 }));
 ---
@@ -40,6 +43,9 @@ const list = regions.map((r) => ({
   </header>
   <div class="hdest__rests">
     <div class="hdest__sticky">
+      <div class="hdest__views" aria-hidden="true">
+        {list.map((r) => <div class="hdest__view"><Window src={r.media.src} srcM={r.media.srcM} /></div>)}
+      </div>
       <div class="hdest__scrim" aria-hidden="true"></div>
       <div class="hdest__in container">
         <ol class="hdest__index" aria-hidden="true">{list.map((r) => <li>{r.label}</li>)}</ol>
@@ -62,11 +68,11 @@ const list = regions.map((r) => ({
 </section>
 
 <style>
-  .hdest { position: relative; }
+  .hdest { position: relative; overflow-x: clip; }   /* the heading's navy runs full width */
   .hdest__head { position: relative; z-index: 2; padding-block: var(--section-y) var(--space-7); }
-  /* the globe rises behind the heading: the navy holds the text, then lets the Earth through */
+  /* the navy holds the heading, then lets the cabin through */
   .hdest__head::before {
-    content: ''; position: absolute; inset: 0 0 -6rem; z-index: -1; pointer-events: none;
+    content: ''; position: absolute; inset: 0 -50vw -6rem; z-index: -1; pointer-events: none;
     background: linear-gradient(to bottom, var(--color-bg) 35%, color-mix(in srgb, var(--color-bg) 70%, transparent) 70%, transparent);
   }
   .hdest__title { font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem); line-height: 1.25; max-width: 16ch; }
@@ -74,7 +80,7 @@ const list = regions.map((r) => ({
   .hdest__text { margin-block-start: var(--space-4); max-width: 42ch; font-size: var(--text-lg); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 86%, transparent); }
   .hdest__hint { margin-block-start: var(--space-3); max-width: 42ch; color: var(--color-ink-muted); line-height: 1.75; }
   .hdest__in { position: relative; z-index: 2; padding-block-end: var(--section-y); }
-  .hdest__index, .hdest__ticks, .hdest__scrim { display: none; }
+  .hdest__index, .hdest__ticks, .hdest__scrim, .hdest__views { display: none; }
   .hdest__index { list-style: none; padding: 0; margin: 0; }
 
   .hdest__regions { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
@@ -102,7 +108,14 @@ const list = regions.map((r) => ({
   :global(.js) .hdest__ticks { display: flex; gap: var(--space-2); margin-block-start: var(--space-5); }
   .hdest__ticks span { width: 24px; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--color-ink) 24%, transparent); transition: background-color 0.4s var(--ease-out), width 0.4s var(--ease-out); }
   .hdest__ticks span:global(.is-on) { width: 44px; background: var(--color-accent); }
-  /* the text always sits on a dark gradient (feathered at the top: no line across the globe) */
+  /* css tier: the region's view in a CSS window where the canvas draws W0 (free side / upper part), one at a time */
+  :global(.js) .hdest__views { display: block; position: absolute; inset: 0; pointer-events: none; }
+  :global(.js) .hdest__view {
+    position: absolute; top: 12%; inset-inline: 0; margin-inline: auto; width: min(52vw, 16rem);
+    opacity: 0; transition: opacity 0.6s var(--ease-out);
+  }
+  :global(.js) .hdest__view:global(.is-on) { opacity: 1; }
+  /* the text always sits on a dark gradient (feathered at the top) */
   :global(.js) .hdest__scrim {
     display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 94%, transparent) 0%, color-mix(in srgb, var(--color-bg) 78%, transparent) 42%, transparent 66%);
@@ -120,6 +133,7 @@ const list = regions.map((r) => ({
     :global(.js) .hdest__scrim { background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 88%, transparent) 0%, color-mix(in srgb, var(--color-bg) 50%, transparent) 40%, transparent 60%); }
     :global([dir='rtl'].js) .hdest__scrim { background: linear-gradient(to left, color-mix(in srgb, var(--color-bg) 88%, transparent) 0%, color-mix(in srgb, var(--color-bg) 50%, transparent) 40%, transparent 60%); }
     :global(.js) .hdest__head { max-width: none; }
+    :global(.js) .hdest__view { top: 50%; translate: 0 -50%; inset-inline: auto; inset-inline-start: calc(72% - min(12vw, 10.5rem)); margin-inline: 0; width: min(24vw, 21rem); }
   }
   @media (max-width: 639px) {
     .hdest__list a { min-height: 40px; padding-inline: var(--space-3); }

@@ -69,7 +69,7 @@ to create your own animations, shaders and 3D, whenever it makes the site more i
 first. External files come from a source with a clear free license (the list in "Media") and get a row in
 `docs/media-credits.md`.
 The pages' motion storyboard lives in the waysz-motion skill (`reference.md`, one row per section). The Home concept
-(«رحلة الورق», a pop-up book of paper) is in `docs/home-creative-treatment.md`; the Visa Services concept («رحلة في المطار»,
+(«مقعد الشباك», a window seat in a real 3D cabin with looping footage) is in `docs/home-creative-treatment.md`; the Visa Services concept («رحلة في المطار»,
 a walk through a real airport, filmed) is in `docs/visa-services-creative-treatment.md`.
 
 - full-screen background video, scroll-scrubbed image sequences (video → frames on a canvas),
@@ -130,10 +130,10 @@ wayszViza/
 ├─ .claude/skills/waysz-media/    SKILL.md (sources, licenses, ffmpeg recipes, budgets, credits)
 ├─ docs/brief/                    WaysZ-Visa-Brief-v3.md (CURRENT brief) · WaysZ-Website-Brief-v2.pdf (original)
 ├─ docs/visa-services-creative-treatment.md  Visa Services concept «رحلة في المطار» + storyboard + budgets
-├─ docs/home-creative-treatment.md  Home concept «رحلة الورق» + storyboard + budgets
+├─ docs/home-creative-treatment.md  Home concept «مقعد الشباك» + storyboard + budgets
 ├─ docs/visa-detail-creative-treatment.md  Visa detail template «خريطة الرحلة» + storyboard + budgets
 ├─ scripts/                       Playwright QA: qa-shots · qa-policy · qa-weight · qa-fps (+ qa-browser: shared launch)
-│                                 data build: build-borders (globe borders of the explore / atlas acts) · render-paper-still (Home stills) · render-atlas-still (visa detail stills)
+│                                 data build: build-borders (globe borders of the explore / atlas acts) · render-cabin-still (Home stills) · render-atlas-still (visa detail stills)
 ├─ docs/media-credits.md          one row per media file we ship (source, author, license)
 ├─ media-inbox/                   RAW downloads before optimizing — gitignored, never shipped
 ├─ public/
@@ -157,7 +157,7 @@ wayszViza/
    ├─ motion/                     index.ts · config.ts · smooth-scroll.ts · globals/ · scenes/ (the whole WaysZ toolkit:
    │  │                           unused scenes are lazy chunks and cost nothing)
    │  ├─ code-glyphs.ts           decorative code blocks: split into characters, measure where each one sits
-   │  └─ stage/                   3D layer: stage.ts (renderer + render scale) · tier.ts (WebGL or css) · bridge.ts · acts/ (paper — the Visa Home · airport — Visa Services (real footage) · atlas — the visa detail template · flight · wipe · globe · explore · glyphs · justice · gala · sky) · shaders/
+   │  └─ stage/                   3D layer: stage.ts (renderer + render scale) · tier.ts (WebGL or css) · bridge.ts · acts/ (cabin — the Visa Home · airport — Visa Services (real footage) · atlas — the visa detail template · flight · wipe · globe · explore · glyphs · justice · gala · sky) · shaders/
    ├─ pages/                      THIN wrappers only (AR at /, EN under /en/)
    ├─ styles/                     tokens.css (identical to WaysZ's) · base.css
    └─ views/                      real page content: HomePage · VisaServicesPage · VisaDetailPage · AssessmentPage ·
@@ -258,7 +258,7 @@ wayszViza/
 - 3D follows the **Quality policy**: two states only — `full` (WebGL2: the full scene, every device) and `css`
   (no WebGL2 or context lost: plain video + CSS layers / posters, all GSAP scenes still run). The only runtime
   adaptation is the stage's dynamic render scale. The HTML underneath is always complete (LCP, no-JS, no-WebGL).
-- The shared renderer has no depth buffer. Solid 3D models (e.g. the scales of the `justice` act) are drawn by their act into
+- The shared renderer has no depth buffer. Solid 3D (e.g. the scales of the `justice` act, the Home cabin) is drawn by its act into
   its own render target in `prerender` and finished by one full-screen pass — never a second renderer.
 - LCP: a still that does not fill the screen is a foreground image and becomes the LCP (slow). Phones get a
   full-screen still behind the text (like the video posters), so the text is the largest paint.

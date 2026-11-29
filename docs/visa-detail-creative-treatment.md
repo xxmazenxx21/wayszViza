@@ -35,7 +35,7 @@ first destination while the call rises — the take-off. Calm, precise, premium;
 ## Storyboard
 
 Hosts: ONE sticky stage host (`.atlas__stage`) behind hero → types → destinations → benefits → «لمن تناسب؟» (the
-paper / terminal pattern: `scenes/atlas-thread.ts` measures the `[data-shot]` sections → `bridge.atlas.shots` + `shot`).
+cabin / terminal pattern: `scenes/atlas-thread.ts` measures the `[data-shot]` sections → `bridge.atlas.shots` + `shot`).
 The help route, the documents, the FAQ and «تابع رحلتك» have no canvas (the host has scrolled away: the stage stops
 drawing; the globe fades to plain night before its host leaves, so no edge shows). The call has its own host
 (`.acta__stage`); the stage hands the one canvas to whichever host is most visible.

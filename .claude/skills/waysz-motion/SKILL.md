@@ -81,9 +81,13 @@ even there every GSAP scene, Lenis and the cursor run. Smoothness = the stage's 
   constellations, one star per service, whose lines draw each area's emblem; the camera frames the constellation the
   page asks for inside a DOM box (`sky.box`), cards light their star, a star under the pointer brings its card; the
   finale draws arcs to one centre star and a ring. Instanced quads, all additive, no render target; ONE host),
+  `cabin` (WaysZ Visa Home «مقعد الشباك»: a real 3D aircraft cabin built in code — sidewall, bezel tunnels, shades,
+  bins — with REAL footage looping behind every window; the pane shader traces the eye ray to a plane behind the
+  glass (true parallax with the mouse); world in its own render target (depth, MSAA); three hosts, one world;
+  footage from `motion/loops.ts`, never seeked by scroll),
   `airport` (WaysZ Visa Services «رحلة في المطار»: REAL footage at full quality — four scroll-scrubbed chapter videos
   from `motion/reel.ts`, ONE full-screen quad with two video plates at 1:1, a light match only, door / light cuts in the
-  Visa blue; 1 draw call, no render target; render scale bounded to [1, 2] by the act; two hosts like `paper`, the
+  Visa blue; 1 draw call, no render target; render scale bounded to [1, 2] by the act; two hosts, the
   finale draws window mullions),
   `atlas` (WaysZ Visa detail template «خريطة الرحلة»: the night Earth of `globe` / `explore` with ONE page's destinations lit,
   analytic routes from Egypt merged into one mesh, an instanced sprite mesh riding them, a camera pose per journey section
@@ -200,8 +204,10 @@ even there every GSAP scene, Lenis and the cursor run. Smoothness = the stage's 
 
 ## Scenes (`src/motion/scenes/<name>.ts`)
 
-WaysZ Visa Home («رحلة الورق», act `paper`): paper-thread · paper-hero · paper-help · paper-services · paper-steps ·
-paper-faq · paper-cta (+ accordion, boarding-pass, footer-landing). Contract: `reference.md` → «paper».
+WaysZ Visa Home («مقعد الشباك», act `cabin`, real looping footage in a 3D cabin — `motion/loops.ts`): cabin-thread ·
+cabin-hero · cabin-help · cabin-services · cabin-window · home-destinations · cabin-cta, and the DOM sections home-extras ·
+home-types · home-finder · home-why · home-steps · home-testimonials · home-faq (+ accordion, boarding-pass,
+footer-landing). Contract: `reference.md` → «cabin».
 WaysZ Visa Services («رحلة في المطار», act `airport`): airport-thread · airport-hero · airport-rests · airport-faq ·
 airport-cta (+ accordion, footer-landing). Contract: `reference.md` → «airport».
 WaysZ Visa detail template («خريطة الرحلة», act `atlas`, 18 pages): atlas-thread · atlas-hero · atlas-destinations · atlas-rise ·

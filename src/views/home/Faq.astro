@@ -1,7 +1,7 @@
 ---
 /**
  * Home — FAQ: the eight questions of brief v3 §19.1 (final list), word for word.
- * Scenes: accordion (open / close) + paper-faq (closed answers `inert`, the rows arrive once). No JS: all open.
+ * Scenes: accordion (open / close) + home-faq (closed answers `inert`, the rows arrive once). No JS: all open.
  */
 import { useTranslations, type Lang } from '../../i18n';
 
@@ -31,19 +31,19 @@ const items = {
   ],
 }[lang];
 ---
-<section class="pfaq section" data-scene="accordion paper-faq" data-waypoint aria-labelledby="pfaq-title">
-  <div class="container pfaq__in">
-    <h2 class="pfaq__title" id="pfaq-title">{t.visa.faq}</h2>
-    <div class="pfaq__list">
+<section class="hfaq section" data-scene="accordion home-faq" data-waypoint aria-labelledby="hfaq-title">
+  <div class="container hfaq__in">
+    <h2 class="hfaq__title" id="hfaq-title">{t.visa.faq}</h2>
+    <div class="hfaq__list">
       {items.map(([q, a], i) => (
         <div class="faq__item">
-          <h3 class="pfaq__q">
-            <button type="button" aria-expanded="false" aria-controls={`pfaq-${i}`}>
+          <h3 class="hfaq__q">
+            <button type="button" aria-expanded="false" aria-controls={`hfaq-${i}`}>
               <span>{q}</span>
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             </button>
           </h3>
-          <div class="faq__panel" id={`pfaq-${i}`}><p class="pfaq__a">{a}</p></div>
+          <div class="faq__panel" id={`hfaq-${i}`}><p class="hfaq__a">{a}</p></div>
         </div>
       ))}
     </div>
@@ -51,20 +51,20 @@ const items = {
 </section>
 
 <style>
-  .pfaq { background: var(--color-bg-alt); }
-  .pfaq__in { display: grid; gap: var(--space-7); }
-  @media (min-width: 1024px) { .pfaq__in { grid-template-columns: 1fr 2fr; align-items: start; } }
-  .pfaq__title { font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem); line-height: 1.25; }
-  .pfaq__list { border-block-start: 1px solid var(--color-border); }
-  .pfaq :global(.faq__item) { border-block-end: 1px solid var(--color-border); }
-  .pfaq__q { font: inherit; }
-  .pfaq__q button {
+  .hfaq { background: var(--color-bg-alt); }
+  .hfaq__in { display: grid; gap: var(--space-7); }
+  @media (min-width: 1024px) { .hfaq__in { grid-template-columns: 1fr 2fr; align-items: start; } }
+  .hfaq__title { font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem); line-height: 1.25; }
+  .hfaq__list { border-block-start: 1px solid var(--color-border); }
+  .hfaq :global(.faq__item) { border-block-end: 1px solid var(--color-border); }
+  .hfaq__q { font: inherit; }
+  .hfaq__q button {
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-5);
     width: 100%; padding-block: var(--space-5); text-align: start;
     font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-lg); line-height: 1.5;
   }
-  .pfaq__q button:hover { color: var(--color-accent-ink); }
-  .pfaq__q svg { flex: none; fill: none; stroke: var(--color-accent-ink); stroke-width: 1.8; stroke-linecap: round; transition: rotate var(--dur-base) var(--ease-out); }
-  .pfaq__q button[aria-expanded='true'] svg { rotate: 45deg; }
-  .pfaq__a { padding-block-end: var(--space-5); color: var(--color-ink-muted); line-height: 1.85; max-width: 62ch; }
+  .hfaq__q button:hover { color: var(--color-accent-ink); }
+  .hfaq__q svg { flex: none; fill: none; stroke: var(--color-accent-ink); stroke-width: 1.8; stroke-linecap: round; transition: rotate var(--dur-base) var(--ease-out); }
+  .hfaq__q button[aria-expanded='true'] svg { rotate: 45deg; }
+  .hfaq__a { padding-block-end: var(--space-5); color: var(--color-ink-muted); line-height: 1.85; max-width: 62ch; }
 </style>

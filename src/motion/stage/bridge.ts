@@ -153,22 +153,29 @@ export const sky = {
 };
 
 /**
- * WaysZ Visa Home — «رحلة الورق» / "The Paper Journey" (docs/home-creative-treatment.md). Written by the scenes
- * paper-thread · paper-hero · paper-help · paper-services · paper-cta; read by acts/paper.ts (two instances: the
- * 'journey' host behind hero → §1.5 and the 'finale' host of §1.8). Sections of the journey host, in page order:
- * 0 hero · 1 §1.1 how we help · 2 §1.2–1.5 services.
+ * WaysZ Visa Home — «مقعد الشباك» / "The Window Seat" (docs/home-creative-treatment.md). Written by the scenes
+ * cabin-thread · cabin-services (the journey host: hero → §1.5), cabin-window · home-destinations (§1.6b → §1.6c) and
+ * cabin-cta (§1.8); read by acts/cabin.ts (three instances, one shared world). The footage lives in motion/loops.ts,
+ * which writes `frames` here: the act uploads a view's video frame only when its id changes. Video time is never
+ * driven by scroll — the scenes move the camera, the shades and the light.
+ * Views (CABIN_VIEWS): 0 sky · 1–4 the four services (4 is a photo) · 5–9 the regions of §1.6b.
  */
-export type PaperPoster = '' | 'hero' | 'help' | 's1' | 's2' | 's3' | 's4' | 'finale';
-export const paper = {
-  shot: 0,                                   // journey: section index + progress inside it (0…3) → camera, cover, lay-down, pop-up
-  fix: 0,                                    // §1.1: 0…3 — the three problems fixed in turn (missing piece · field · signpost)
-  turn: 0,                                   // §1.2–1.5: 0 = the §1.1 spread · k = service k's diorama (1…4); fractions = mid page-turn
-  act: 0,                                    // 0…1: the current service diorama's own motion (sheets fly in, fields light, door opens…)
-  ribbon: 0,                                 // §1.8: 0…1 the ribbon bookmark slides out of the closed booklet
-  seal: 0,                                   // §1.8: counts the «ملف جاهز» seal landings (the booklet bounces once per landing)
-  side: 1 as 1 | -1,                         // 1 = LTR (text on the left, booklet hinged on its left) · -1 = RTL (mirrored layout, never mirrored art)
-  compact: false,                            // small / portrait screens: the booklet holds the upper part of the screen
-  poster: '' as PaperPoster,                 // dev only (?paper=hero|help|s1…s4|finale): a still for the css tier
+export const CABIN_VIEWS = ['sky', 'consult', 'docs', 'form', 'lounge', 'europe', 'namerica', 'oceania', 'asia', 'caribbean'] as const;
+export type CabinPoster = '' | 'hero' | 'wide';
+export const cabin = {
+  shot: 0,                                   // journey: section index + progress inside it (0…3) — 0 hero · 1 §1.1 · 2 services
+  enter: 0,                                  // services: 0…1 the camera comes from the cabin to the first service window
+  rest: 0,                                   // services: 0…3 which service window the camera is at (fractions = gliding)
+  exit: 0,                                   // journey: 0…1 the cabin dims into the page navy as its host leaves
+  stop: 0,                                   // window host: region position (0…n−1, fractions = the view crossfading)
+  regions: [] as number[],                   // window host: the view index of each region, in page order
+  wshot: 0,                                  // window host: 0…1 destinations · 1…2 audience (the camera steps back, dims)
+  finale: 0,                                 // §1.8: 0…1 the shade comes down halfway, the warm light comes on
+  pointer: { x: 0, y: 0 },                   // mouse over the page, −1…1 = the head (touch never writes it)
+  side: 1 as 1 | -1,                         // 1 = LTR (text left, window on the right) · −1 = RTL (mirrored framing, never the footage)
+  compact: false,                            // small / portrait screens: the window holds the upper part of the screen
+  poster: '' as CabinPoster,                 // dev only (?cabin=hero|wide): a still for the css tier (no pointer, no video)
+  frames: CABIN_VIEWS.map(() => ({ video: null as HTMLVideoElement | null, id: 0 })),   // written by motion/loops.ts
 };
 
 /**

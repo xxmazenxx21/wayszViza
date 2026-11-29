@@ -1,25 +1,26 @@
 /**
  * Home §1.6b — «وجهات نرافقك إليها» (views/home/Destinations.astro). One sticky screen (CSS — not a pin) with a rest per
- * region of brief v3 §1.6b: each unit of scroll the camera of the act `atlas` flies to the next region and RESTS while it
- * glows (bridge.atlas.stop = the region's index: home-atlas hands the act one landmark country per region first, see
- * there), and the region's name and countries light up here (.is-on: opacity only — every name stays in the
- * accessibility tree and is a link that opens the consultation form with the country). A focused link brings its region
- * on screen. css tier: the same rests over the still globe. Fully reversible.
+ * region of brief v3 §1.6b: each unit of scroll the view outside the window (act `cabin`, mode window) crossfades to the
+ * next region's real loop and RESTS there (bridge.cabin.stop = the region's index), while the region's name and countries
+ * light up beside the glass (.is-on: opacity only — every name stays in the accessibility tree and is a link that opens
+ * the consultation form with the country). The css-tier CSS windows follow the same .is-on. A focused link brings its
+ * region on screen. Fully reversible.
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import type { Scene } from '../index';
 import { lenis } from '../smooth-scroll';
-import { atlas } from '../stage/bridge';
+import { cabin } from '../stage/bridge';
 
 const clamp01 = gsap.utils.clamp(0, 1);
-const MOVE = [0.04, 0.5];                                    // the flight inside a unit, then the rest
+const MOVE = [0.04, 0.5];                                    // the crossfade inside a unit, then the rest
 const TAIL = 0.5;                                            // the last region rests before the section lets go
 
 const scene: Scene = (root) => {
   const rests = root.querySelector<HTMLElement>('.hdest__rests')!;
   const regions = gsap.utils.toArray<HTMLElement>('.hdest__region', root);
+  const windows = gsap.utils.toArray<HTMLElement>('.hdest__view', root);
   const marks = [...gsap.utils.toArray<HTMLElement>('.hdest__index li', root), ...gsap.utils.toArray<HTMLElement>('.hdest__ticks span', root)];
   const n = regions.length, total = n + TAIL;
 
@@ -31,6 +32,7 @@ const scene: Scene = (root) => {
     if (k === current) return;
     current = k;
     regions.forEach((r, i) => r.classList.toggle('is-on', i === k));
+    windows.forEach((w, i) => w.classList.toggle('is-on', i === k));
     marks.forEach((m, i) => m.classList.toggle('is-on', i % n === k));
   };
   const st = ScrollTrigger.create({
@@ -40,10 +42,10 @@ const scene: Scene = (root) => {
       const k = Math.min(Math.floor(u), n - 1), f = u - k;
       const t = clamp01((f - MOVE[0]) / (MOVE[1] - MOVE[0]));
       const pos = k === 0 ? 0 : k - 1 + t * t * (3 - 2 * t);
-      atlas.stop = pos;
+      cabin.stop = pos;
       show(Math.round(pos));
     },
-    onLeaveBack: () => { atlas.stop = 0; show(0); },
+    onLeaveBack: () => { cabin.stop = 0; show(0); },
   });
   show(0);
 

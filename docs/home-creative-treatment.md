@@ -1,80 +1,122 @@
-# Home — creative treatment: «رحلة الورق» / "The Paper Journey"
+# Home — creative treatment: «مقعد الشباك» / "The Window Seat"
 
 ## The idea
 
-A visa journey is made of paper: documents, forms, a file. So the whole Home page is one paper world, a
-pop-up book that comes alive in the night. A closed travel booklet floats in a navy void among drifting paper
-flakes. Scrolling opens it like a book you are given: the cover swings on its hinge, the booklet lies down,
-and the camera rises over it like a crane. Every spread is a pop-up: pieces rise from flat to standing as the
-page opens, and the problems that sink an application (a missing document, a wrong field, an unclear purpose)
-are fixed in front of you. Each of the four services is a page turn onto its own diorama. Later the booklet
-returns, closed and complete: a sky-blue ribbon bookmark slides out and the only seal on the page lands:
-«ملف جاهز» / "File ready". Never an "approved" stamp: we prepare files, the embassy decides.
-Tone: calm, precise, magical. Premium paper, soft light, slow eased moves. The Visa blue (`--color-accent`) is
-the light; navy (`--color-bg` in `.theme-dark`) is the night. Nothing cartoonish.
+You are in the window seat at blue hour. The cabin around you is a real 3D space, built in code: curved sidewall
+panels, the deep plastic bezel of an aircraft window, a double pane that catches a faint reflection of the cabin, a
+pull-down shade in its slot, the overhead bins with their mood light. No airline, no logo, no livery:
+it is *your* flight. Through the windows you see REAL footage: short seamless loops that play by themselves. Scroll
+never touches video time (nothing is scrubbed, so nothing stutters); scroll moves the camera and the scene.
+
+- Arrival: the shade is half down; as you settle in, it slides up and the clouds at dusk appear, the wing below.
+  With a mouse, your hand is your head: the frame and the view outside move with different depth (true parallax).
+- §1.1: the camera eases back from the glass into the cabin while you read.
+- §1.2–1.5: the camera glides along the wall, window to window. Each service looks out on its own real scene.
+- After the services the page leaves the cabin for calm, real travel photography with glass and soft light.
+- §1.6b: back at the window. Each region slides past outside: Paris, New York, Sydney harbour, Kuala Lumpur, a
+  Caribbean shore, while its countries light up beside the glass.
+- §1.8: the shade comes down halfway, a warm reading light comes on, and the call rises.
+
+Tone: calm, real, premium. Natural colours in the footage (exposure and white balance only); the Visa blue lives in
+the UI (buttons, lines, the mood-light strip), never as a tint over the footage. Different from Visa Services on purpose:
+there the film is scrubbed by scroll; here it plays, and you are the camera.
 
 ## Rules this page keeps
 
-- The client's text is used 100%, in the brief's order (part 04, Home). Additions (visa types, FAQ) are built on
-  the brief and written in our own words.
-- 3D never carries text. Every word is DOM over a scrim. The booklet carries only the WaysZ mark (never mirrored).
-- Same scene for every visitor (quality policy). Phones get a portrait framing, not less.
-- css tier (no WebGL2 / context lost) and no JS: our own stills of the paper world (`scripts/render-paper-still.mjs`);
+- Content, section order, links and interactions of Home are unchanged (brief v3 §4, §19.1, §19.3).
+- 3D never carries text. Every word is DOM over a scrim (AA). The canvas is `aria-hidden`.
+- Same scene for every visitor (quality policy). Phones get a portrait framing, never less.
+- css tier (no WebGL2 / context lost) and no JS: our own renders of the cabin, real posters in CSS windows, the photos;
   every GSAP scene still runs and the page is complete without the canvas.
+- RTL: the framing mirrors (the window sits on the free side), the footage never does. Arabic split by words only.
 
 ## Storyboard
 
-Hosts: ONE sticky stage host (`.paper__stage`) behind hero → §1.1 → §1.2–1.5 (the legal-thread pattern:
-`scenes/paper-thread.ts` measures the sections → `bridge.paper.shot`). A second host in §1.8 (`.pcta__stage`)
-for the reprise; the stage hands the one canvas to whichever host is most visible. §1.6b → §1.6c have a third host
-(`.hatlas__stage`) for the night Earth of the visa template (act `atlas`, reused). Between them the canvas is gone
-(§1.5b–1.6, FAQ): the stage stops drawing.
+Hosts (one renderer, the canvas goes to the most visible host):
+- `.cabin__stage` — CSS sticky behind hero → §1.1 → §1.2–1.5 (act `cabin`, mode `journey`; scene `cabin-thread`).
+- `.hwin__stage` — CSS sticky behind §1.6b → §1.6c (mode `window`; scene `cabin-window`).
+- `.ccta__stage` — §1.8 (mode `finale`; scene `cabin-cta`).
+Between them (§1.5b → §1.6, FAQ) there is no canvas: DOM, photos, glass, GSAP.
 
-| § | Section | DOM | 3D (act `paper`) | Motion | css tier / no JS |
-| --- | --- | --- | --- | --- | --- |
-| — | Intro | logo | — | `preloader` (unchanged) | — |
-| Hero | «طريقك إلى التأشيرة يبدأ بخطوة صحيحة» + subtitle + 2 buttons; while the booklet opens the alternative title «ملف مكتمل.. وخطوات واضحة.. واستعداد أفضل لموعدك» takes the screen | h1 words rise (data-intro on the h1 only); lead + buttons are the LCP, never hidden | closed booklet floating among paper flakes, navy cover, WaysZ mark debossed with sky foil; tilts toward the pointer, foil catches the light; scrolling opens the cover on its hinge, the booklet lies down, the camera cranes up | `paper-hero` (sticky 200lvh, scrubbed) | still `paper-hero.webp` (wide, soft-edged on the free side) / `paper-hero-m.webp` (tall, full screen on phones) |
-| 1.1 | «كيف نساعدك في رحلة التأشيرة؟» + whole paragraph on a scrim; the three phrases of the problems get underlined in turn | text | first spread pops up: a document with a missing piece, a form with a misaligned field, a blurred signpost; scrolling fixes them in turn (piece slides in, field aligns, sign becomes a clear arrow), a check appears on each | `paper-help` (sticky 260lvh, scrubbed) → `paper.fix` | still `paper-help.webp` (fixed state) |
-| 1.2–1.5 | name (AR + the brief's EN name) + text + link to the detail page, one at a time | panels stacked, opacity only (focus scrolls to its panel) | one sticky screen with four rests: each service is a page turn (curl in the vertex shader) onto its own pop-up diorama — consultation (paper table, two chairs, a lamp; paper roads split and one lights up) · document readiness (sheets fly in and stack into a tabbed folder, checks appear) · application guidance (a big form, fields light one by one, a paper pencil glides) · appointment preparation (calendar with a ringed day, a clock, a generic arch whose door opens onto a calm room) | `paper-services` (sticky, 4 plateaus + tail) → `paper.turn`, `paper.act` | four stills `paper-s1…s4.webp`, cross-faded with the panels |
-| 1.5b | «ولأن ملفك يحتاج أكثر من ذلك» + text + five slips (name + line of brief v3 §4 1.5b) → detail pages | slips (light paper, perforated stub, our own line icons), the booklet's back pocket (navy, sky stitching) | — (canvas gone) | `paper-pocket`: wide — sticky 270lvh, the slips wait in the pocket, rise out one by one and fan into an arc above it (scrubbed, reversible) · small — each slip comes out as it scrolls in | plain list of slips |
-| 1.5c | «ما غرض رحلتك؟» + text + the 9 categories in 4 groups (photo + name + §7 short line + «تناسب:») → detail pages + «لست متأكدًا من نوع تأشيرتك؟» → /assessment/ | a paper folder whose index tabs are the groups (ARIA tabs); phones 2 × 2 tabs | — | `paper-tabs`: choosing a group deals its cards like sheets laid on a desk | every group in turn with its heading |
-| 1.5d | «محتار تبدأ منين؟» + text + «ابدأ التقييم» → /assessment/ (magnetic) | a stack of paper question cards (sample of brief v3 §11, aria-hidden) | — | `paper-finder`: an answer is picked, the card flips away, the next rises; settles on the suggested visa; plays when in view | the settled stack |
-| 1.5e | «أكثر من تجهيز أوراق» + text + five points | ONE perforated sheet, a row per point, our own line icons; heading CSS-sticky on wide screens | — | `paper-why`: perforations run across from the reading side, icons draw (scrubbed) | rows drawn |
-| 1.6 | «خطوات بسيطة نحو ملف جاهز»: four steps | HTML steps | — | the booklet's stitching becomes a sky-blue thread drawn through the steps with the scroll (SVG, DrawSVG); each step lights when the thread reaches it | full thread drawn |
-| 1.6b | «وجهات نرافقك إليها» + text + countries by region (links → /consultation/?destination=) | the region's name + its countries as pills; the region index (wide) / ticks | act `atlas` (the visa template's, reused through its contract) in its own sticky host `.hatlas__stage`: the «network» night Earth, routes from Egypt to every destination; the camera rests on each region | `home-atlas` + `home-destinations` (sticky, a rest per region) | still `atlas-network(-m).webp` under the canvas |
-| 1.6c | «من تجارب عملائنا» + 3 testimonials (TODO(client) placeholders, `showTestimonials`) | postcards (airmail edge, a stamp with the mark's plane) | the Earth steps back and fades to plain night before its host leaves | `paper-postcards` | same cards |
-| + | FAQ (8 questions, brief v3 §19.1) | accordion | — | `accordion` + rows arrive once | all answers open |
-| ~~1.7~~ | removed by the client (brief v3 §4): the FAQ flows straight into §1.8 | | | | |
-| 1.8 | «جاهز لبدء رحلتك؟» + text + «ابدأ استشارتك» (magnetic) | text, the «ملف جاهز» seal (SVG, DOM) | the booklet returns closed; a sky-blue ribbon bookmark slides out; the seal lands once (small impact: the booklet bounces) | `paper-cta` | still `paper-finale.webp`; seal shown |
-| 1.9 | «جزء من WaysZ» + text + «زيارة موقع WaysZ» → site.mainSite | the WaysZ boarding pass reversed: «WaysZ Visa → WaysZ», stamp in WaysZ amber (semantic tokens under `[data-brand="main"]`) | — | `boarding-pass` (reused as is) | same |
-| — | Footer | | | `footer-landing` | |
+| § | Section | DOM | 3D (act `cabin`) | Media | Motion | css tier / no JS |
+| --- | --- | --- | --- | --- | --- | --- |
+| — | Intro | logo | — | — | `preloader` (unchanged) | — |
+| Hero | title + lead + 2 buttons; the alternative title takes the screen as you scroll | h1 words rise (`data-intro` on the h1 only); lead + buttons are the LCP, never hidden | window W0 close up on the free side; shade half down → slides up when the canvas first draws; pointer = head (camera moves, the view is a plane far behind the glass → parallax); scroll pushes in a little | loop `sky` (blue-hour clouds, white wing) | `cabin-hero` (sticky 210lvh, scrubbed) | render `cabin-hero(-m).webp`, full screen |
+| 1.1 | «كيف نساعدك…» + paragraph; the three problems underline in turn | text on a scrim | the camera eases back from the glass into the cabin: the wall of windows receding, the bins and their mood light | `sky` in every window | `cabin-help` (sticky 260lvh) | render `cabin-wide(-m).webp` |
+| 1.2–1.5 | name (AR + EN) + text + link, one service per rest | panels stacked, opacity only; focus scrolls to its rest; ticks | the camera glides to W1 and then window to window (W1…W4); each window shows its service | `consult` (folder handed over) · `docs` (papers into a binder) · `form` (a form filled on a clipboard) · `lounge` photo (an empty lounge at sunset) | `cabin-services` (sticky, 4 rests + tail) | the poster of each window in a CSS window, cross-faded with the panels |
+| 1.5b | title + text + five cards → detail pages | five photo cards with a glass panel | — | photos: refusal review · calendar · terminal at night · proofreading · boardroom | `home-extras`: cards rise in turn (scrubbed) | the same cards |
+| 1.5c | title + text + 9 categories in 4 groups + «لست متأكدًا…» → /assessment/ | glass tab bar (ARIA tabs), photo cards (existing visa-* photos) | — | existing photos | `home-types`: a group's cards rise and fade in, one after another | every group with its heading |
+| 1.5d | title + text + «ابدأ التقييم» (magnetic) | a passport photo with glass question cards over it (sample of brief v3 §11, aria-hidden) | — | photo: passport + toy plane | `home-finder`: an answer is picked, the card lifts away, the next rises, it settles on the suggestion | the settled card |
+| 1.5e | title + text + five points | glass rows over a glass-terminal photo; heading sticky on wide screens | — | photo: glass terminal | `home-why`: a line of light runs across each row from the reading side, its icon draws (scrubbed) | rows drawn |
+| 1.6 | four steps | a flight path through the steps over a blue-hour control tower | — | photo: control tower at dusk | `home-steps`: the path draws with the scroll, a plane rides its head, each step lights | path drawn |
+| 1.6b | title + text + countries by region (links → `/consultation/?destination=`) | region name + country pills; region index (wide) / ticks | back at W0: one rest per region; the view outside crossfades to the region's loop | `europe` (Paris at dusk) — both European rows · `namerica` (Manhattan at twilight) · `oceania` (Sydney harbour at dusk) · `asia` (KL Tower at dusk) · `caribbean` (a Caribbean shore at sunset) | `home-destinations` (sticky, a rest per region) + `cabin-window` | the region's poster in a CSS window |
+| 1.6c | 3 testimonials (`showTestimonials`) | glass cards | the camera steps back and dims into navy before the host leaves | — | `home-testimonials` | same cards |
+| FAQ | 8 questions (brief v3 §19.1) | accordion | — | — | `accordion` + `home-faq` | all answers open |
+| 1.8 | title + text + «ابدأ استشارتك» (magnetic) | text on a scrim | W0: the shade comes down halfway, a warm reading light comes on | `sky` | `cabin-cta` | CSS window with the `sky` poster; its CSS shade still comes down (GSAP) |
+| 1.9 | «جزء من WaysZ» | boarding pass | — | `visa-gate.jpg` | `boarding-pass` (unchanged) | same |
 
-Pins: none. Every held screen is CSS sticky + a scrubbed ScrollTrigger (hero, §1.1, §1.2–1.5, §1.5b, §1.6b).
+Pins: none. Every held screen is CSS sticky + a scrubbed ScrollTrigger (hero, §1.1, §1.2–1.5, §1.6b).
 
-## The act `paper` (one act, two hosts)
+## The act `cabin` (one act, three hosts, one world)
 
-- `createPaperAct(host, 'journey' | 'finale')` in `src/motion/stage/acts/paper.ts`, shaders in
-  `shaders/paper.glsl.ts`. Scenes talk to it only through `bridge.paper`; they never import three.
-- Geometry = planes only. Flakes: ONE instanced geometry (480 flakes), drawn as two meshes (behind / in front of the
-  booklet). Cover and turning page: low-segment planes, hinge and page curl in the vertex shader. Each diorama is
-  ONE merged geometry of quads; pop-up hinges, slides, swings, spins and fades are per-vertex attributes animated
-  in the vertex shader (one draw call per diorama, its soft shadows included as gradient quads).
-- Textures: ONE canvas atlas (2048²) drawn at runtime from our own vector drawings (cover, foil mask, pages, every
-  pop-up piece); paper fibre and grain are procedural in the shaders.
-- Light: fake, in the shaders (fold angle / normal → shade, a soft rim from the accent light, foil sheen from the
-  pointer). No shadow maps, no render targets, no MSAA targets, no bloom. The shared canvas has no depth buffer:
-  every piece is transparent and drawn back to front (render order per part + merged geometry in back-to-front order).
-- Finish: one full-screen overlay quad (grain + vignette) blended on top — no render target.
+- `createCabinAct(host, 'journey' | 'window' | 'finale')` in `src/motion/stage/acts/cabin.ts`, shaders in
+  `shaders/cabin.glsl.ts`. Scenes talk to it only through `bridge.cabin`; they never import three.
+- The world is built once per page and shared by the three hosts (whichever host has the canvas sets the window views,
+  the shades, the lights and the camera). Geometry is all code: one sidewall tile with its window hole (a ring mesh bent
+  onto the fuselage cylinder), the bezel tunnel lofted from a superellipse, the shade,
+  the bins, the mood strip, ceiling and floor. Repeated parts are `InstancedMesh`es.
+- Depth: the shared canvas has none, so the world is drawn into the act's own render target (depth, 4× MSAA, half
+  float) in `prerender`; the act's `scene` is one full-screen finish pass (highlight shoulder that leaves footage
+  untouched, sRGB, vignette, grain, the fade into page navy at host exits). Still one renderer.
+- The view outside: each pane shader traces the eye ray through the glass to a plane far behind the window and samples
+  the footage there, so the frame and the view part with real parallax. The inner pane adds a faint two-layer cabin
+  reflection (double glazing) and the breather hole; the frame darkens the view at its seal.
+- Light: the dusk HDRI already shipped (`dusk-env.hdr`, Poly Haven, CC0) as environment, a cool fill, the accent mood
+  strip, and the windows themselves: every wall, bezel and shade fragment receives the colour of the nearest windows'
+  views (their average colour, × how open the shade is). The finale adds a warm reading light. No shadow maps.
+- Plastic stipple is a procedural normal map (canvas, at runtime). Colours come from the tokens (`token()`).
+- Video in WebGL (`src/motion/loops.ts`, no three): muted, inline, looping `<video>`s, created when a scene asks for
+  them; at most two play at a time, the others are paused; a frame is uploaded only when requestVideoFrameCallback
+  says a new one is presented (fallback: per tick once the first frame is decoded). Video time is never set by scroll.
+- No stutter: every view texture is filled with its poster (same size as its video), the shaders compiled and every
+  buffer uploaded (one draw into a 1×1 target) in `prepare`, in idle time after the first interaction, long before the
+  hosts come on screen. A presented video frame then goes through texImage2D of the `<video>` — the call the browser
+  copies GPU to GPU (texSubImage2D into immutable storage falls back to a CPU copy, measured at ~17 ms a frame on an
+  integrated GPU).
+
+## Media
+
+Loops: 6–8 s, crossfaded at the loop point (seamless), H.264. Desktop 1080×1080 (the window is portrait and the view
+moves with the head, so a square crop covers it), phones 720×1080 portrait crops. Poster = frame 1 (WebP, same size).
+Natural colours: no grade beyond exposure. Sources and checks: `docs/media-credits.md`.
+
+| View | Source | Shows |
+| --- | --- | --- |
+| `sky` | Mixkit 4204 (Free License), 1080p | blue-hour clouds from a window seat, a plain white wing (no livery) |
+| `consult` | Pexels 8814711, 1440p | a folder handed across a desk, a pen, hands only |
+| `docs` | Pexels 7710493, 1440p | papers sorted into a binder, hands only |
+| `form` | Pexels 8060739, 1440p | a form filled in on a clipboard, from above |
+| `lounge` (photo) | Pexels 18741376 | an empty lounge at sunset |
+| `europe` | Pexels 7206450, 1080p | Paris roofs and the Eiffel Tower at dusk |
+| `namerica` | Pexels 36244245, 1440p | Manhattan at twilight |
+| `oceania` | Pexels 36924506, 1440p | Sydney harbour, the bridge and the Opera House at dusk |
+| `asia` | Pexels 38272677, 1440p | KL Tower behind palms at dusk (slowed to 0.7×) |
+| `caribbean` | Pexels 37841337, 1440p | a Caribbean shore at sunset |
+
+Photos (Pexels): refusal review 7735699 · calendar 11773871 · terminal at night 30782813 (cropped above the passport) ·
+proofreading 8036339 (cropped clear of readable lines) · boardroom 29625510 · passport 346793 · glass terminal 38706328 ·
+control tower 15054421.
 
 ## Budgets (measured in the PR report)
 
 | Item | Budget |
 | --- | --- |
-| draw calls per frame | ≤ 40 (design: ~12) |
-| act chunk (paper.ts + shaders, gzip, three excluded) | ≤ 40 KB |
-| flakes | ≤ 600 (480) |
-| textures | one canvas atlas ≤ 2048², no downloads |
-| models / HDRI | none |
-| shaders | 5 programs, compiled with `compileAsync` when the act registers (before its section) |
-| initial page weight | ≤ 4 MB desktop · ≤ 2 MB mobile; stills below the fold load lazily |
-| Lighthouse mobile | Performance ≥ 75 · Accessibility ≥ 95 · SEO ≥ 95 · LCP ≤ 2.5 s |
+| draw calls per frame | ≤ 40 |
+| models | none (geometry in code) |
+| textures | ≤ 2048²: posters / views 1080² (720×1080 on phones), stipple 512², HDRI 256×128 |
+| one loop | ≤ 1.5 MB desktop · ≤ 0.8 MB phone |
+| videos decoding at once | ≤ 2 |
+| initial page weight (no interaction) | ≤ 1.2 MB desktop and phone (stills as WebP; loops start after the first interaction) |
+| full scroll | ≤ 12 MB desktop · ≤ 6 MB phone |
+| Lighthouse mobile | Performance ≥ 90 · Accessibility ≥ 95 · SEO ≥ 95 · LCP ≤ 2.5 s |
+| scroll | no long frames under CPU 4× (`qa-fps`) |

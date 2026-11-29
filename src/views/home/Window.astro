@@ -1,0 +1,65 @@
+---
+/**
+ * Home «مقعد الشباك» — an aircraft window drawn in CSS: the wall plastic, the deep bezel, the glass with a REAL view
+ * (the poster of a loop, or a photo) and an optional shade. It is the DOM version of the act `cabin`'s windows: what the
+ * css tier (no WebGL2) and no-JS visitors see, and what shows until the canvas paints (then `.cabin-still` steps aside,
+ * see HomePage). Decorative: aria-hidden. Photos never mirror; the shade is a `transform` scenes may animate.
+ */
+interface Props {
+  src: string;           // desktop view (1080 × 1080)
+  srcM: string;          // phone view (720 × 1080)
+  shade?: number;        // 0 = up · 1 = closed
+  class?: string;
+}
+const { src, srcM, shade = 0, class: cls } = Astro.props;
+---
+<div class:list={['cwin', 'cabin-still', cls]} aria-hidden="true">
+  <div class="cwin__bezel">
+    <div class="cwin__glass">
+      <picture>
+        <source media="(max-width: 1023px)" srcset={srcM} width="720" height="1080" />
+        <img src={src} alt="" width="1080" height="1080" loading="lazy" decoding="async" />
+      </picture>
+      <div class="cwin__shade" style={`--shade: ${shade}`}></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .cwin {
+    --plastic: color-mix(in srgb, var(--color-ink) 78%, var(--color-bg));
+    position: relative; aspect-ratio: 0.72; width: 100%;
+    padding: 9%; border-radius: 47% / 36%;
+    background:
+      radial-gradient(120% 80% at 50% 40%, color-mix(in srgb, var(--plastic) 92%, var(--color-ink)) 0%, var(--plastic) 55%, color-mix(in srgb, var(--plastic) 70%, var(--color-bg)) 100%);
+    box-shadow: 0 30px 70px -30px color-mix(in srgb, black 80%, transparent), inset 0 2px 0 color-mix(in srgb, var(--color-ink) 40%, transparent);
+  }
+  /* the bezel tunnel: darker toward the glass, a soft lip */
+  .cwin__bezel {
+    position: relative; width: 100%; height: 100%; padding: 7%; border-radius: 46% / 35%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--plastic) 62%, var(--color-bg)) 70%, color-mix(in srgb, var(--plastic) 88%, var(--color-ink)) 100%);
+    box-shadow: inset 0 10px 22px color-mix(in srgb, var(--color-bg) 70%, transparent), inset 0 -4px 10px color-mix(in srgb, var(--color-ink) 18%, transparent);
+  }
+  .cwin__glass {
+    position: relative; overflow: hidden; width: 100%; height: 100%; border-radius: 45% / 34%;
+    background: var(--color-bg-alt);
+    box-shadow: inset 0 0 18px color-mix(in srgb, var(--color-bg) 70%, transparent);
+  }
+  .cwin__glass img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* the faint cabin reflection on the inner pane */
+  .cwin__glass::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--color-ink) 14%, transparent) 0%, transparent 34%, transparent 70%, color-mix(in srgb, var(--color-ink) 6%, transparent) 100%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+  }
+  .cwin__shade {
+    position: absolute; inset: -2% -4% auto; height: 104%;
+    transform: translateY(calc((var(--shade) - 1) * 100%));
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--plastic) 86%, var(--color-bg)), var(--plastic) 92%, color-mix(in srgb, var(--plastic) 70%, var(--color-bg)) 100%);
+    box-shadow: 0 6px 12px -6px color-mix(in srgb, black 70%, transparent);
+  }
+  .cwin__shade::after {   /* the lip you pull it by */
+    content: ''; position: absolute; inset-inline: 32%; bottom: 3%; height: 3.5%; border-radius: 4px;
+    background: color-mix(in srgb, var(--plastic) 70%, var(--color-bg));
+  }
+</style>

@@ -271,52 +271,48 @@ starts from exactly it), `sky-all` (css tier: behind the hero once the title set
 - **services-unite** (`Unite.astro`): 300lvh sticky; progress = `sky.unite`; each part of the sentence gets `.is-on` when
   its arc draws (`UNITE` in bridge.ts), the closing line when the ring closes. Heading by words once.
 
-### paper — WaysZ Visa Home «رحلة الورق» (act `paper`, scenes paper-thread · paper-hero · paper-help · paper-services · paper-steps · paper-faq · paper-cta)
+### cabin — WaysZ Visa Home «مقعد الشباك» (act `cabin`, scenes cabin-thread · cabin-hero · cabin-help · cabin-services · cabin-window · home-destinations · cabin-cta)
 
 ```html
-<div class="paper theme-dark">
-  <div class="paper__stage stage-host" data-scene="paper-thread" aria-hidden="true"></div>   <!-- ONE sticky host -->
-  <div class="paper__body">                                                                  <!-- margin-top: -100lvh -->
-    <section data-scene="paper-hero" data-shot>…</section>      <!-- 0 -->
-    <section data-scene="paper-help" data-shot>…</section>      <!-- 1 -->
-    <section data-scene="paper-services" data-shot>…</section>  <!-- 2 -->
+<div class="cabin theme-dark">
+  <div class="cabin__stage stage-host" data-scene="cabin-thread" aria-hidden="true"></div>   <!-- ONE sticky host -->
+  <div class="cabin__body">                                                                  <!-- margin-top: -100lvh -->
+    <section data-scene="cabin-hero" data-shot>…</section>      <!-- 0 -->
+    <section data-scene="cabin-help" data-shot>…</section>      <!-- 1 -->
+    <section data-scene="cabin-services" data-shot>…</section>  <!-- 2 -->
   </div>
 </div>
-…
-<section data-scene="paper-pocket">…</section> <section data-scene="paper-tabs">…</section>                <!-- §1.5b · §1.5c, DOM -->
-<section data-scene="paper-finder">…</section> <section data-scene="paper-why">…</section>               <!-- §1.5d · §1.5e, DOM -->
-<div class="hatlas theme-dark">                                                                              <!-- §1.6b → §1.6c -->
-  <div class="hatlas__stage stage-host" data-scene="home-atlas" data-dest="DE,TR,US,AU,MY,DM,…" data-legs="0" data-mood="network"></div>
-  <div class="hatlas__body"><section data-scene="home-destinations" data-shot="destinations">…</section>
-    <section data-scene="paper-postcards" data-shot="audience">…</section></div>
+<section data-scene="home-extras">…</section> <section data-scene="home-types">…</section>                 <!-- §1.5b · §1.5c, DOM -->
+<section data-scene="home-finder">…</section> <section data-scene="home-why">…</section>                  <!-- §1.5d · §1.5e, DOM -->
+<section data-scene="home-steps">…</section>                                                               <!-- §1.6, DOM -->
+<div class="hwin theme-dark">                                                                              <!-- §1.6b → §1.6c -->
+  <div class="hwin__stage stage-host" data-scene="cabin-window" data-views="5,5,6,7,8,9"></div>
+  <div class="hwin__body"><section data-scene="home-destinations" data-shot="destinations">…</section>
+    <section data-scene="home-testimonials" data-shot="audience">…</section></div>
 </div>
-<section class="pcta" data-scene="paper-cta"><div class="pcta__stage stage-host"></div>…</section>   <!-- finale host -->
+<section data-scene="accordion home-faq">…</section>
+<section data-scene="cabin-cta"><div class="ccta__stage stage-host"></div>…</section>   <!-- finale host -->
 ```
 
-- §1.6b reuses the visa template's act `atlas` through its contract only (`readAtlasConfig` + `createAtlasAct` +
-  bridge `atlas`): `data-dest` lists one landmark country per region first (stop k = region k), then the rest; the
-  tail shot `audience` runs 0 → 0.9 while the middle of the screen goes from the postcards' top to where the host
-  leaves, so the act's own exit fade ends before any edge shows. The act builds on the visitor's first scroll pause
-  (fallback: `top 160%` of the section) — never mid-scroll.
-
-- `createPaperAct(host, 'journey' | 'finale')` — one act, two hosts; the stage hands the canvas to the most visible
-  host. The finale act is built in idle time right after the stage boots (programs + atlas shared, nothing compiles
-  mid-scroll).
-- Bridge `paper`: `shot` (section + progress, from paper-thread → camera crane, cover angle, lay-down, first pop-up) ·
-  `fix` 0…3 (§1.1) · `turn` 0…4 (0 = §1.1 spread, k = service k; fractions = page turn) · `act` 0…1 (the diorama's
-  own motion during a rest) · `ribbon` 0…1 · `seal` (counter: the booklet bounces) · `side` · `compact` · `poster`.
-- Budget (kept): planes only; cover hinge, page curl and every pop-up hinge / slide / swing / spin in the vertex
-  shader; ONE merged geometry per diorama (shadows included); 480 instanced flakes in two meshes; ONE runtime canvas
-  atlas 2048²; fake light; no shadow maps, render targets, MSAA, bloom, models or HDRI; one overlay quad for grain +
-  vignette. Measured: 9–13 draw calls per frame, act chunk 16 KB gzip.
-- No depth buffer: parts are ordered by `renderOrder` (night −10 · flakes behind −5 · edges 0 · pages / cover lying
-  open 1 · turning page 2 · dioramas 3 · cover closed 4 · ribbon 5 · flakes in front 8 · finish 10), pieces inside a
-  diorama by merge order (far → near, shadows first).
-- A diorama is a list of `Piece`s (acts/paper.ts): drawing, hinge point on the spread, yaw, standing angle, offset
-  in its own plane, rise / act windows, motion (`travel` · `swing` · `spin`) and fade (`in` · `out` · `glow`).
-  New spread = new list + new drawings in the atlas; no new geometry code.
-- RTL: the layout mirrors (hinge on the right, pages turn the other way, `x × side`), drawings never do.
-- css tier / no JS: stills from `scripts/render-paper-still.mjs` (`?paper=hero|help|s1…s4|finale`).
+- `createCabinAct(host, 'journey' | 'window' | 'finale', desktop)` — one act, three hosts, ONE shared world (geometry,
+  materials, view textures, render target); the host that has the canvas sets the views, shades, light and camera.
+  The window and finale acts are created in idle time right after the stage boots — nothing builds mid-scroll.
+- The world is code: a sidewall tile with its window hole (ring mesh bent onto the fuselage cylinder), the bezel tunnel
+  lofted from a superellipse, the shade, bins + ceiling (one swept profile), the mood strip, the floor; repeated parts
+  are `InstancedMesh`es. Depth: drawn into the world's own render target (depth, 4× MSAA, half float) in `prerender`;
+  each act's `scene` is one finish pass. The plastic receives the light of the nearest windows (their view's average
+  colour × how open the shade is) in a patched standard material; the stipple normal map is rendered once on the GPU.
+- The view: the pane shader traces the eye ray through the glass to a plane behind the window (`FOCUS`: uv offset +
+  plane height per view) → true parallax with the head (mouse). Two views per pane for crossfades.
+- Footage: `motion/loops.ts` (no three) — `getLoops().want(owner, play, preload)`; at most two videos play, the rest
+  pause; frame ids bump on requestVideoFrameCallback and the act uploads only then, into storage the poster allocated
+  (same size). Video time is never set by scroll. Loops start after the first interaction (with the stage).
+- Bridge `cabin`: `shot` 0…3 (journey sections) · `enter` 0…1 · `rest` 0…3 (service windows) · `exit` · `stop` (region
+  position) · `regions` · `wshot` 0…2 (destinations · audience) · `finale` · `pointer` · `side` · `compact` · `poster`
+  · `frames` (written by loops.ts). Views: 0 sky · 1–4 services (4 = a photo) · 5–9 regions.
+- RTL: the framing mirrors (camera offsets × side, view offset), the footage never does.
+- css tier / no JS: renders `cabin-hero(-m)` · `cabin-wide(-m)` from `scripts/render-cabin-still.mjs` (`?cabin=hero|wide`),
+  real posters in CSS windows (`views/home/Window.astro`) for the services, the regions and §1.8.
 
 ### airport — WaysZ Visa Services «رحلة في المطار» (act `airport`, scenes airport-thread · airport-hero · airport-rests · airport-faq · airport-cta)
 
@@ -423,18 +419,18 @@ paths they name live in the WaysZ repo) or add new scenes.
 | ------- | ----------------------------------------- | ----- | ------------------------------------------------------------- |
 | —       | Intro                                     | logo  | `preloader` (unchanged) — BUILT (kept from WaysZ)              |
 | —       | Header                                    | —     | transparent over the hero, glass after 80px, mobile menu, «خدمات التأشيرات» submenu (two groups) — BUILT |
-| 1       | Home · Hero (title, subtitle, 2 buttons + the alternative title) | act `paper`: closed booklet among paper flakes, foil mark · still `paper-hero(-m).webp` | `paper-thread` (one sticky host, hero → §1.5) · `paper-hero` (sticky 210lvh: words rise, text leaves, cover opens, booklet lies down, alternative title on the text side) — BUILT |
-| 1.1     | Home · how we help                        | act `paper`: the first spread pops up, three problems fixed · still `paper-help.webp` | `paper-help` (sticky 260lvh → `paper.fix` 0…3, the three phrases underlined in turn) — BUILT |
-| 1.2–1.5 | Home · the four services                  | act `paper`: a page turn (curl) per service onto its pop-up diorama · stills `paper-s1…s4.webp` | `paper-services` (sticky 560lvh, 4 rests → `paper.turn` / `paper.act`, panels by opacity) — BUILT |
-| 1.5b    | Home · extra services (5 slips)           | — (DOM)                                                       | `paper-pocket`: the booklet's back pocket; wide: sticky 270lvh, the slips rise out and fan into an arc (scrubbed) · small: each slip comes out as it scrolls in — BUILT |
-| 1.5c    | Home · «ما غرض رحلتك؟» (9 categories in 4 groups + «لست متأكدًا…» → /assessment/) | Pexels photos (`visa-*.jpg`, 9) | `paper-tabs`: the groups are a folder's index tabs (ARIA tabs), choosing one deals its cards — BUILT |
-| 1.5d    | Home · «محتار تبدأ منين؟» (→ /assessment/) | — (DOM)                                                       | `paper-finder`: sample question cards flip through and settle on a suggested visa (plays when in view) — BUILT |
-| 1.5e    | Home · «أكثر من تجهيز أوراق» (5 points)    | — (DOM, our own line icons)                                   | `paper-why`: rows of a perforated sheet, perforations run across + icons draw (scrubbed), heading CSS-sticky — BUILT |
-| 1.6     | Home · help steps (4)                     | —     | `paper-steps`: the stitching becomes a sky-blue thread (DrawSVG, scrubbed), steps light — BUILT |
-| 1.6b    | Home · «وجهات نرافقك إليها» (countries by region → /consultation/?destination=) | act `atlas` reused («network» world) in its own host `.hatlas__stage` · still `atlas-network(-m).webp` | `home-atlas` (thread: shots destinations → audience; built on the first scroll pause) · `home-destinations` (sticky, a rest per region → `atlas.stop`) — BUILT |
-| 1.6c    | Home · «من تجارب عملائنا» (placeholders, `showTestimonials`) | act `atlas`: the Earth steps back and fades to night | `paper-postcards`: postcards land with a turn that settles (scrubbed) — BUILT |
-| +       | Home · FAQ (8, brief v3 §19.1)            | —     | `accordion` + `paper-faq` — BUILT |
-| 1.8     | Home · start-consultation CTA             | act `paper` (finale host): the booklet returns, ribbon slides out · still `paper-finale.webp` | `paper-cta`: the «ملف جاهز» seal (DOM) lands once, the booklet bounces — BUILT |
+| 1       | Home · Hero (title, subtitle, 2 buttons + the alternative title) | act `cabin`: window W0 at blue hour, the shade slides up on arrival, the mouse is the head · loop `sky` · still `cabin-hero(-m).webp` | `cabin-thread` (one sticky host, hero → §1.5) · `cabin-hero` (sticky 210lvh: words rise, text leaves, the camera leans in, alternative title on the text side) — BUILT |
+| 1.1     | Home · how we help                        | act `cabin`: the camera eases back into the cabin (the wall of windows, the bins) · still `cabin-wide(-m).webp` | `cabin-help` (sticky 260lvh, the three phrases underlined in turn) — BUILT |
+| 1.2–1.5 | Home · the four services                  | act `cabin`: the camera glides window to window, each service looks out on its own real loop (consult · docs · form) or photo (lounge) · CSS windows with the posters (css tier) | `cabin-services` (sticky 560lvh: enter + 4 rests → `cabin.enter` / `cabin.rest`, panels by opacity) — BUILT |
+| 1.5b    | Home · extra services (5 cards)           | Pexels photos (5) + glass panels                               | `home-extras`: cards rise in turn (scrubbed) — BUILT |
+| 1.5c    | Home · «ما غرض رحلتك؟» (9 categories in 4 groups + «لست متأكدًا…» → /assessment/) | Pexels photos (`visa-*.jpg`, 9) | `home-types`: a glass tab bar (ARIA tabs), choosing one brings its cards up — BUILT |
+| 1.5d    | Home · «محتار تبدأ منين؟» (→ /assessment/) | Pexels photo (passport) + glass cards                          | `home-finder`: sample question cards lift away and settle on a suggested visa (plays when in view) — BUILT |
+| 1.5e    | Home · «أكثر من تجهيز أوراق» (5 points)    | Pexels photo (glass terminal, CSS sticky) + glass rows         | `home-why`: a line of light runs across each row + icons draw (scrubbed), heading CSS-sticky — BUILT |
+| 1.6     | Home · help steps (4)                     | Pexels photo (control tower at dusk) | `home-steps`: a flight path draws with the scroll, the plane rides its head, steps light — BUILT |
+| 1.6b    | Home · «وجهات نرافقك إليها» (countries by region → /consultation/?destination=) | act `cabin` (window host `.hwin__stage`): the view outside W0 crossfades to each region's loop (europe · namerica · oceania · asia · caribbean) · CSS windows with the posters (css tier) | `cabin-window` (thread: destinations → audience) · `home-destinations` (sticky, a rest per region → `cabin.stop`) — BUILT |
+| 1.6c    | Home · «من تجارب عملائنا» (placeholders, `showTestimonials`) | act `cabin`: the camera steps back, the cabin dims into navy | `home-testimonials`: glass cards rise into place (scrubbed) — BUILT |
+| +       | Home · FAQ (8, brief v3 §19.1)            | —     | `accordion` + `home-faq` — BUILT |
+| 1.8     | Home · start-consultation CTA             | act `cabin` (finale host): the shade comes down halfway, a warm reading light · loop `sky` · CSS window (css tier) | `cabin-cta`: words rise, magnetic button — BUILT |
 | 1.9     | Home · «جزء من WaysZ» (link to waysz.org) | WaysZ gate photo | `boarding-pass` reused, reversed (WaysZ Visa → WaysZ), amber via `[data-brand="main"]` — BUILT |
 | —       | Footer                                    | logo  | `footer-landing` (runway + touchdown) — BUILT (kept from WaysZ) |
 | 2       | Visa Services · intro (title + intro)     | act `airport`: a drone approach to the terminal at dusk, then the glass doors (door cut) · video `airport-approach` | `airport-thread` (one sticky film layer, hero → §2.2) · `airport-hero` (sticky 240lvh: words rise, text leaves) — BUILT |
@@ -446,7 +442,7 @@ paths they name live in the WaysZ repo) or add new scenes.
 | 13      | About · intro · vision / mission · values · how we work · WaysZ & WaysZ Visa · numbers & certificates · CTA | — (DOM) | globals (`data-split`, one `data-reveal` per section, `data-draw` on the WaysZ → WaysZ Visa route) · `about-sheets` (the five values settle like paper sheets, once) · `about-stats` (counters count up once) — BUILT |
 | 19.4    | Contact · intro · items · branches · follow us · quick buttons · consultation + tool cards | — (DOM) | globals only (`data-split`, `data-reveal`, `data-magnetic`) — BUILT |
 | 19.5–7  | Privacy · Terms (views/legal/LegalDoc) · 404 | — (DOM) | legal: `data-split` title + one fade · 404: CSS only (the wrong turn draws, the plane bobs) — BUILT |
-| 11      | Find your visa · the assessment tool (`/assessment/`, brief v3 §11) | — (DOM) | `paper-assess`: the Home finder's paper world, live — a deck of question cards; the answered card turns over its top edge, the next rises; back plays it reversed; the result settles with a lift, its route draws (DrawSVG). Builds the cards itself (real buttons, focus to each heading); rules in `src/lib/assessment.ts` — BUILT |
+| 11      | Find your visa · the assessment tool (`/assessment/`, brief v3 §11) | — (DOM) | `paper-assess`: a deck of paper question cards, live — a deck of question cards; the answered card turns over its top edge, the next rises; back plays it reversed; the result settles with a lift, its route draws (DrawSVG). Builds the cards itself (real buttons, focus to each heading); rules in `src/lib/assessment.ts` — BUILT |
 | 12      | Consultation · intro + the application sheet (every §12 field) + §4.8 warning | — (DOM) | `paper-sheet` (heading words rise, the sheet is laid on the desk — transforms only; part rules draw once) + `form-flight` (plane on success, shake on error); success state + prefill: the view's script + `src/lib/forms.ts` — BUILT |
 
 Pins: Home may use 3 and uses 0 — the hero, §1.1 and §1.2–1.5 are CSS sticky + scrub. Other pages: max 2 (Visa Services and the
