@@ -3,7 +3,8 @@ import { getCollection } from 'astro:content';
 import VisaDetailPage from '../../views/VisaDetailPage.astro';
 
 export async function getStaticPaths() {
-  const visas = await getCollection('visas');
+  // translation-attestation has a static page of its own (visa-services/translation-attestation.astro)
+  const visas = (await getCollection('visas')).filter((e) => e.id !== 'translation-attestation');
   return visas.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 const { entry } = Astro.props;

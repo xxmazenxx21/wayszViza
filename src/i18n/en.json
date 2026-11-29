@@ -5,7 +5,8 @@
   },
   "a11y": {
     "skip": "Skip to content",
-    "home": "WaysZ Visa — Home"
+    "home": "WaysZ Visa — Home",
+    "services": "Go to the services"
   },
   "nav": {
     "label": "Main navigation",
@@ -157,6 +158,10 @@
       "heading": "Looks like you took a road that doesn’t exist",
       "text": "The page may have moved or no longer exists. Pick your destination from here:",
       "back": "Back to home"
+    },
+    "translation": {
+      "title": "Certified Translation & Interpreting | WaysZ Visa",
+      "description": "Certified translation of official, legal and commercial documents, and interpreting for conferences and meetings — from and into Arabic, English and all languages."
     }
   },
   "social": {
