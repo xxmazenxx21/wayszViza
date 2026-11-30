@@ -1,7 +1,8 @@
 ---
 /**
  * Visa Service Details — hero (brief v3 §6: 1 the name · 2 the description). Scene: motion/scenes/atlas-hero.ts.
- * Breadcrumb back to /visa-services/, where the page sits (group of categories · our services), the name (words rise:
+ * Breadcrumb back to /visa-services/ (and to the page's hub, src/data/hubs.ts, when it has one), where the page sits
+ * (group of categories · our services), the name (words rise:
  * data-intro on the h1 only), the description (the LCP — never hidden), the call and a second link to the page's own
  * signature block. Behind it the act `atlas` turns the night Earth: the page's countries glow, routes rise from Egypt.
  * css tier / no JS: our still of that globe — full screen, so the text stays the largest paint. The wide still is a
@@ -13,8 +14,9 @@ import { localizePath, useTranslations, type Lang } from '../../i18n';
 interface Props {
   lang: Lang; name: string; description: string; kicker: string; consult: string;
   more: { href: string; label: string }; count?: string; still: string;
+  hub?: { href: string; label: string };   // the hub page between «خدمات التأشيرات» and this page (none: student · translation)
 }
-const { lang, name, description, kicker, consult, more, count, still } = Astro.props;
+const { lang, name, description, kicker, consult, more, count, still, hub } = Astro.props;
 const t = useTranslations(lang);
 ---
 <section class="ahero" data-scene="atlas-hero" data-shot="hero" data-waypoint aria-labelledby="ahero-title">
@@ -30,6 +32,7 @@ const t = useTranslations(lang);
       <nav class="ahero__crumb" aria-label={t.visa.crumb}>
         <ol role="list">
           <li><a href={localizePath('/visa-services/', lang)}>{t.nav.visaServices}</a></li>
+          {hub && <li><a href={hub.href}>{hub.label}</a></li>}
           <li aria-current="page">{name}</li>
         </ol>
       </nav>

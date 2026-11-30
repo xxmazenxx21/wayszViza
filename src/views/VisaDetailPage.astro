@@ -30,6 +30,7 @@ import { countries } from '../lib/countries';
 import { regions } from '../data/destinations';
 import { localizePath, useTranslations, type Lang } from '../i18n';
 import type { VisaGroup } from '../content.config';
+import { HUB_SLUG, hubOf } from '../data/hubs';
 
 interface Props { lang: Lang; entry: CollectionEntry<'visas'> }
 const { lang, entry } = Astro.props;
@@ -59,6 +60,9 @@ const kicker = isCategory ? `${t.nav.categories} · ${t.nav.groups[d.group]}` : 
 const count = dest.length
   ? (lang === 'ar' && dest.length >= 3 && dest.length <= 10 ? t.visa.destCountFew : t.visa.destCountMany).replace('{n}', String(dest.length))
   : undefined;
+// the hub page this one sits in (header panel «خدمات التأشيرات»): خدمات التأشيرات › تأشيرات الزيارة › تأشيرة السياحة
+const hubKey = hubOf(entry);
+const hub = hubKey ? { href: page(HUB_SLUG[hubKey]), label: t.nav.tiles[hubKey] } : undefined;
 const more = dest.length ? { href: '#destinations', label: t.visa.seeDestinations } : { href: '#help', label: t.visa.help };
 
 // «تابع رحلتك» — previous / next inside the same kind (in order; categories run through their groups), and on category
@@ -86,7 +90,7 @@ const related: Related[] = isCategory
   <div class="atlas theme-dark">
     <div class="atlas__stage stage-host" data-scene="atlas-thread" aria-hidden="true" data-dest={world.dest} data-legs={world.legs} data-mood={world.mood}></div>
     <div class="atlas__body">
-      <Hero lang={lang} name={v.name} description={v.description} kicker={kicker} consult={consult} more={more} count={count} still={still} />
+      <Hero lang={lang} name={v.name} description={v.description} kicker={kicker} consult={consult} more={more} count={count} still={still} hub={hub} />
       {v.types && <Types lang={lang} items={v.types} />}
       {legs.length > 0 && <Destinations lang={lang} legs={legs} still={still} />}
       {v.benefits && <Benefits lang={lang} items={v.benefits} />}

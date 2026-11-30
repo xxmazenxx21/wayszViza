@@ -29,7 +29,24 @@
       "residence": "Residence & investment"
     },
     "privacy": "Privacy policy",
-    "terms": "Terms and conditions"
+    "terms": "Terms and conditions",
+    "allServices": "All services",
+    "tiles": {
+      "visit": "Visit visas",
+      "student": "Student visa",
+      "work": "Work visas",
+      "residence": "Residence & investment",
+      "services": "Our services",
+      "translation": "Certified Translation & Interpreting"
+    },
+    "tileLines": {
+      "visit": "Tourism, family visits, business and conferences.",
+      "student": "Universities, institutes and language programs abroad.",
+      "work": "Job offers, and looking for work abroad.",
+      "residence": "Immigration, investors, residency and citizenship by investment.",
+      "services": "From file assessment to appointment day — and after a refusal.",
+      "translation": "Certified translation of your documents, interpreting for your meetings."
+    }
   },
   "cta": {
     "start": "Start your consultation",

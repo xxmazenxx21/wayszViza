@@ -1,0 +1,312 @@
+---
+/**
+ * Visa hub pages — the tiles of the header panel «خدمات التأشيرات» that hold more than one page (src/data/hubs.ts):
+ *   /visa-services/visit/ · /work/ · /residence-investment/ · /our-services/ (+ /en/). Static routes: they win over [slug].
+ * ONE view with a `hub` prop. Content: breadcrumb (خدمات التأشيرات › hub) · title + intro · a card per page of the hub
+ * (photo where the site has one — the same photos as Home §1.5c / §1.5b — name, the §7 short line + «تناسب:» from the
+ * JSON `summary`, services: their `short` line) · «لست متأكدًا من نوع تأشيرتك؟» → /assessment/ · the call → /consultation/
+ * (services: ?service=visa-consultation — a file assessment is where they start; the visa hubs span several types, so
+ * the form opens unfilled and the visitor picks).
+ * The world of the visa template, calm: night navy, glass, the Visa blue, real photos. Motion: data-split on the
+ * headings, one data-reveal per section (globals). No WebGL act. No JS: the same page.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../lib/site';
+import { EMBLEM, HUB_SLUG, hubMembers, type HubKey } from '../data/hubs';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+import tourist from '../assets/media/visa-tourist.jpg';
+import family from '../assets/media/visa-family.jpg';
+import business from '../assets/media/visa-business.jpg';
+import work from '../assets/media/visa-work.jpg';
+import jobSeeker from '../assets/media/visa-job-seeker.jpg';
+import immigration from '../assets/media/visa-immigration.jpg';
+import investor from '../assets/media/visa-investor.jpg';
+import investment from '../assets/media/visa-investment.jpg';
+import refusal from '../assets/media/home-refusal.jpg';
+import calendar from '../assets/media/home-calendar.jpg';
+import terminal from '../assets/media/home-terminal-night.jpg';
+import boardroom from '../assets/media/home-boardroom.jpg';
+
+interface Props { lang: Lang; hub: HubKey }
+const { lang, hub } = Astro.props;
+const t = useTranslations(lang);
+const page = (slug: string) => localizePath(`/visa-services/${slug}/`, lang);
+
+// the photos the site already has for these pages (Home §1.5c types · §1.5b extras; credits: docs/media-credits.md)
+const photos: Record<string, ImageMetadata> = {
+  'tourist-visa': tourist, 'family-visa': family, 'business-visa': business, 'work-visa': work, 'job-seeker-visa': jobSeeker,
+  'immigration-residence-visa': immigration, 'investor-visa': investor, 'investment-residency-citizenship': investment,
+  'refusal-review': refusal, 'appointment-booking': calendar, 'travel-bookings': terminal, 'corporate-visas': boardroom,
+};
+// services without a photo: our own line icons (24 × 24, stroke) — a speech bubble with a tick · a folder with a tick ·
+// a letter with its lines · two people facing each other
+const icons: Record<string, string> = {
+  'visa-consultation': 'M4 5h16v11H10l-5 4v-4H4zM9 10.5l2 2 4-4',
+  'document-readiness': 'M3 6h7l2 2h9v11H3zM9 13.5l2 2 4-4',
+  'application-guidance': 'M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 14h8M8 17h5',
+  'appointment-preparation': 'M7 9a2.5 2.5 0 1 0 0-.1M17 9a2.5 2.5 0 1 0 0-.1M2.5 19c.4-3 2.2-4.5 4.5-4.5s4.1 1.5 4.5 4.5M12.5 19c.4-3 2.2-4.5 4.5-4.5s4.1 1.5 4.5 4.5',
+};
+
+const COPY: Record<HubKey, Record<Lang, { intro: string; description: string; cards: string; ctaTitle: string; ctaText: string }>> = {
+  visit: {
+    ar: {
+      intro: 'رحلة سياحية، أو زيارة لأهلك بالخارج، أو اجتماع ومعرض في دولة أخرى: لكل غرض تأشيرته ومتطلباته. اختر غرض زيارتك، ونرتب معك ملفًا واضحًا يعكس غرض رحلتك بدقة ويقنع جهة التقديم.',
+      description: 'تأشيرات السياحة والزيارة العائلية والأعمال والمؤتمرات مع WaysZ Visa: نوضح لك المتطلبات ونجهز ملفك خطوة بخطوة.',
+      cards: 'اختر التأشيرة الأقرب لغرض زيارتك',
+      ctaTitle: 'خطط لزيارتك بثقة',
+      ctaText: 'أخبرنا بوجهتك وموعد سفرك، ونرشدك إلى التأشيرة المناسبة والمستندات التي تحتاجها.',
+    },
+    en: {
+      intro: 'A holiday, a visit to family abroad, or a meeting and an exhibition in another country: every purpose has its own visa and its own requirements. Choose the purpose of your visit, and we’ll build a clear file with you that reflects your trip precisely and convinces the authority.',
+      description: 'Tourist, family and business & conference visas with WaysZ Visa: we explain the requirements and prepare your file step by step.',
+      cards: 'Choose the visa closest to the purpose of your visit',
+      ctaTitle: 'Plan your visit with confidence',
+      ctaText: 'Tell us your destination and travel date, and we’ll guide you to the right visa and the documents it needs.',
+    },
+  },
+  work: {
+    ar: {
+      intro: 'عرض عمل من جهة بالخارج، أو خبرة ومهارات تبحث لها عن فرصة في دولة أخرى. نساعدك على فهم مسار التأشيرة المناسب لوضعك، وتجهيز مستندات مؤهلاتك وصاحب العمل بالشكل الذي تطلبه جهة التقديم.',
+      description: 'تأشيرة العمل وتأشيرة البحث عن عمل مع WaysZ Visa: إرشاد في الشروط العامة وتجهيز ملف مؤهلاتك خطوة بخطوة.',
+      cards: 'اختر مسارك',
+      ctaTitle: 'ابدأ مسارك المهني بالخارج',
+      ctaText: 'شاركنا مؤهلاتك ووجهتك، ونوضح لك الخطوات والمستندات المطلوبة لملفك.',
+    },
+    en: {
+      intro: 'A job offer from an employer abroad, or experience and skills looking for an opportunity in another country. We help you understand the visa route that fits your situation, and prepare your qualifications and employer documents the way the authority asks for them.',
+      description: 'Work and job seeker visas with WaysZ Visa: guidance on the general requirements and on your qualifications file, step by step.',
+      cards: 'Choose your route',
+      ctaTitle: 'Start your career path abroad',
+      ctaText: 'Share your qualifications and destination, and we’ll explain the steps and the documents your file needs.',
+    },
+  },
+  residence: {
+    ar: {
+      intro: 'للاستقرار طويل المدى، أو الاستثمار وتأسيس مشروع بالخارج، أو الحصول على إقامة أو جنسية ثانية عبر استثمار مؤهل. بصفتنا وكيلًا معتمدًا لبرامج الإقامة والجنسية بالاستثمار، نساعدك على مقارنة المسارات واختيار الأنسب لك ولأسرتك، ثم نجهز ملفك بدقة.',
+      description: 'الهجرة والإقامة الدائمة، وتأشيرة المستثمر ورواد الأعمال، والإقامة والجنسية بالاستثمار مع WaysZ Visa، الوكيل المعتمد.',
+      cards: 'اختر المسار الأقرب لأهدافك',
+      ctaTitle: 'خطط لاستقرارك واستثمارك',
+      ctaText: 'احجز استشارة نقارن فيها معك المسارات المتاحة لوضعك وأهدافك وأسرتك.',
+    },
+    en: {
+      intro: 'For settling long term, investing and setting up a business abroad, or gaining residency or a second citizenship through a qualifying investment. As an authorized agent for residency and citizenship by investment programs, we help you compare the routes and choose the one that suits you and your family best — then prepare your file with care.',
+      description: 'Immigration and permanent residence, investor and entrepreneur visas, and residency & citizenship by investment with WaysZ Visa, an authorized agent.',
+      cards: 'Choose the route closest to your goals',
+      ctaTitle: 'Plan your move and your investment',
+      ctaText: 'Book a consultation in which we compare the routes open to your situation, your goals and your family.',
+    },
+  },
+  services: {
+    ar: {
+      intro: 'خدمات تكمّل ملف تأشيرتك من أول سؤال حتى يوم موعدك: تقييم الملف، وتجهيز المستندات، والخطابات، والاستعداد للمقابلة، والحجوزات، وحتى مراجعة الرفض وإعادة التقديم. اختر ما تحتاجه منها، أو اترك لنا ترتيب الملف كاملًا معك.',
+      description: 'خدمات WaysZ Visa: استشارة التأشيرة وتقييم الملف، وجاهزية المستندات، والخطابات، والاستعداد للمقابلة، وحجز الموعد، وحجوزات السفر، ومراجعة الرفض، وتأشيرات الشركات.',
+      cards: 'اختر ما يحتاجه ملفك',
+      ctaTitle: 'ابدأ بتقييم ملفك',
+      ctaText: 'احجز استشارة نقيّم فيها وضعك، ونحدد معك الخدمات التي يحتاجها ملفك فعلًا.',
+    },
+    en: {
+      intro: 'Services that complete your visa file from the first question to your appointment day: file assessment, document preparation, letters, interview preparation, bookings — and refusal review and reapplication. Choose what you need, or let us put the whole file together with you.',
+      description: 'WaysZ Visa services: visa consultation and file assessment, document readiness, letters, interview preparation, appointment booking, travel bookings, refusal review and corporate visas.',
+      cards: 'Choose what your file needs',
+      ctaTitle: 'Start with a file assessment',
+      ctaText: 'Book a consultation in which we assess your situation and decide with you which services your file really needs.',
+    },
+  },
+};
+const UNSURE = {
+  ar: { title: 'لست متأكدًا من نوع تأشيرتك؟', text: 'أجب عن أسئلة قصيرة في أقل من دقيقة، ونرشح لك نوع التأشيرة الأقرب لحالتك.' },
+  en: { title: 'Not sure which visa you need?', text: 'Answer a few short questions in under a minute and we’ll suggest the visa type closest to your situation.' },
+}[lang];
+
+const copy = COPY[hub][lang];
+const title = t.nav.tiles[hub];
+const consult = localizePath('/consultation/', lang) + (hub === 'services' ? '?service=visa-consultation' : '');
+const cards = (await hubMembers(hub)).map((e) => {
+  const v = e.data[lang];
+  return {
+    id: e.id, href: page(e.id), name: v.name, en: e.data.en.name,
+    text: v.summary?.text ?? v.short ?? v.description, fit: v.summary?.fit,
+    photo: photos[e.id], icon: icons[e.id],
+  };
+});
+const arrow = 'M5 12h14m-6-6 6 6-6 6';                    // forward (flips in RTL with .icon-dir)
+---
+<BaseLayout lang={lang} title={`${title} | ${site.name}`} description={copy.description} headerOverlay>
+  <div class="hub theme-dark" data-hub={HUB_SLUG[hub]}>
+    <section class="hhero" aria-labelledby="hhero-title">
+      <div class="hhero__glow" aria-hidden="true"></div>
+      <svg class="hhero__mark" viewBox="0 0 48 48" aria-hidden="true" set:html={EMBLEM[hub]} />
+      <div class="hhero__in container">
+        <nav class="hhero__crumb" aria-label={t.visa.crumb}>
+          <ol role="list">
+            <li><a href={localizePath('/visa-services/', lang)}>{t.nav.visaServices}</a></li>
+            <li aria-current="page">{title}</li>
+          </ol>
+        </nav>
+        <h1 class="hhero__title" id="hhero-title" data-split="words">{title}</h1>
+        <p class="hhero__lead">{copy.intro}</p>
+        <div class="hhero__actions">
+          <a class="btn btn--accent" href={consult} data-magnetic>{t.cta.start}</a>
+          <a class="link-arrow hhero__more" href="#hub-cards">
+            {copy.cards}
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="hcards section" id="hub-cards" aria-labelledby="hcards-title">
+      <div class="container">
+        <h2 class="hcards__title" id="hcards-title" data-split="words">{copy.cards}</h2>
+        <div class="hcards__body" data-reveal="up">
+          <ul class="hcards__grid" role="list" data-n={cards.length}>
+            {cards.map((c) => (
+              <li class="hcard">
+                <a class="hcard__link" href={c.href}>
+                  <div class:list={['hcard__media', { 'hcard__media--icon': !c.photo }]}>
+                    {c.photo
+                      ? <Image src={c.photo} alt="" widths={[420, 640, 900]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw" format="webp" quality={66} loading="lazy" decoding="async" />
+                      : <svg viewBox="0 0 24 24" aria-hidden="true"><path d={c.icon ?? 'M5 12h14'} /></svg>}
+                  </div>
+                  <div class="hcard__body">
+                    {lang === 'ar' && <p class="hcard__en" lang="en" dir="ltr">{c.en}</p>}
+                    <h3 class="hcard__name">{c.name}</h3>
+                    <p class="hcard__text">{c.text}</p>
+                    {c.fit && <p class="hcard__fit"><strong>{t.visa.suits}</strong>{' '}{c.fit}</p>}
+                    <span class="hcard__go">
+                      {t.cta.details}
+                      <svg class="icon-dir" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={arrow} /></svg>
+                    </span>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <a class="hunsure" href={localizePath('/assessment/', lang)}>
+            <svg class="hunsure__compass" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" /><circle cx="24" cy="24" r="15" stroke-dasharray="2 4" /><path class="hunsure__needle" d="M24 10l4.5 14L24 38l-4.5-14Z" /></svg>
+            <span class="hunsure__body">
+              <span class="hunsure__title">{UNSURE.title}</span>
+              <span class="hunsure__text">{UNSURE.text}</span>
+            </span>
+            <span class="hunsure__go">
+              {t.nav.findVisa}
+              <svg class="icon-dir" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={arrow} /></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="hcta section" aria-labelledby="hcta-title">
+      <div class="container">
+        <div class="hcta__in" data-reveal="up">
+          <h2 class="hcta__title" id="hcta-title" data-split="words">{copy.ctaTitle}</h2>
+          <p class="hcta__text">{copy.ctaText}</p>
+          <a class="btn btn--accent" href={consult} data-magnetic>{t.cta.request}</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .hub { background: var(--color-bg); color: var(--color-ink); overflow-x: clip; }
+
+  /* hero: night navy, a sky-blue glow, the hub's emblem drawn large and faint on the free side (decorative) */
+  .hhero { position: relative; isolation: isolate; display: grid; align-items: end; min-height: 34rem; min-height: min(78svh, 46rem); padding-block: calc(76px + var(--space-8)) var(--space-8); }
+  .hhero__glow {
+    position: absolute; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(60% 70% at 85% 10%, color-mix(in srgb, var(--color-accent) 26%, transparent), transparent 70%),
+      radial-gradient(50% 60% at 10% 100%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 70%),
+      linear-gradient(to bottom, var(--color-bg-alt), var(--color-bg));
+  }
+  :global([dir='rtl']) .hhero__glow { scale: -1 1; }   /* the glow follows the reading direction (no text or photo inside) */
+  .hhero__mark {
+    position: absolute; z-index: -1; inset-block-start: calc(76px + var(--space-6)); inset-inline-end: 4%;
+    width: min(36vw, 22rem); height: auto; pointer-events: none;
+    fill: none; stroke: color-mix(in srgb, var(--color-accent) 30%, transparent); stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .hhero__crumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .hhero__crumb li + li::before { content: '/'; margin-inline-end: var(--space-2); opacity: 0.6; }
+  .hhero__crumb a { color: var(--color-link); text-decoration: none; }
+  .hhero__crumb a:hover { text-decoration: underline; }
+  .hhero__crumb [aria-current] { color: color-mix(in srgb, var(--color-ink) 80%, transparent); }
+  .hhero__title { margin-block-start: var(--space-4); max-width: 16ch; font-size: clamp(2.6rem, 1.4rem + 5vw, 5.6rem); line-height: 1.08; letter-spacing: -0.02em; }
+  :global([dir='rtl']) .hhero__title { letter-spacing: 0; line-height: 1.3; }
+  .hhero__lead { margin-block-start: var(--space-5); max-width: 58ch; font-size: var(--text-lg); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 90%, transparent); }
+  .hhero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); margin-block-start: var(--space-6); }
+  .hhero__more svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* the cards: glass on navy, the photo in soft light, the text below it */
+  .hcards { padding-block-start: var(--space-7); }
+  .hcards__title { font-size: clamp(1.8rem, 1.2rem + 2.4vw, 3rem); line-height: 1.3; }
+  .hcards__body { margin-block-start: var(--space-6); }
+  .hcards__grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .hcard { display: flex; border-radius: var(--radius-lg); overflow: hidden; background: color-mix(in srgb, var(--color-surface) 80%, transparent); border: 1px solid var(--color-border); transition: border-color var(--dur-base) var(--ease-out); }
+  .hcard:hover { border-color: color-mix(in srgb, var(--color-accent) 55%, transparent); }
+  .hcard__link { display: flex; flex-direction: column; width: 100%; color: inherit; text-decoration: none; }
+  .hcard__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--color-bg-alt); }
+  .hcard__media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: scale var(--dur-slow) var(--ease-out); }
+  .hcard__media::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 55%, transparent), transparent 55%); }
+  .hcard__link:hover .hcard__media :global(img), .hcard__link:focus-visible .hcard__media :global(img) { scale: 1.05; }
+  .hcard__media--icon { display: grid; place-items: center; background: radial-gradient(80% 90% at 30% 20%, color-mix(in srgb, var(--color-accent) 22%, var(--color-bg-alt)), var(--color-bg-alt) 70%); }
+  .hcard__media--icon svg { width: 4.5rem; height: 4.5rem; fill: none; stroke: var(--color-accent); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; transition: scale var(--dur-slow) var(--ease-out); }
+  .hcard__link:hover .hcard__media--icon svg { scale: 1.08; }
+  .hcard__body { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; padding: var(--space-5) var(--space-5) var(--space-6); }
+  .hcard__en { font-size: var(--text-xs); color: var(--color-ink-muted); letter-spacing: 0.02em; }
+  .hcard__name { font-size: var(--text-xl); line-height: 1.35; }
+  .hcard__text { color: var(--color-ink-muted); line-height: 1.8; }
+  .hcard__fit { font-size: var(--text-sm); color: var(--color-ink-muted); margin-block-start: var(--space-1); }
+  .hcard__fit strong { color: var(--color-ink); font-weight: var(--weight-bold); }
+  .hcard__go { display: inline-flex; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-3); color: var(--color-link); font-weight: var(--weight-bold); }
+  .hcard__go svg, .hunsure__go svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: translate var(--dur-base) var(--ease-out); }
+  .hcard__link:hover .hcard__go svg, .hunsure:hover .hunsure__go svg { translate: calc(5px * var(--dir, 1)) 0; }
+  :global([dir='rtl']) .hub { --dir: -1; }
+
+  /* «لست متأكدًا…»: night glass with a compass → the assessment */
+  .hunsure {
+    display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-4) var(--space-5);
+    margin-block-start: var(--space-6); padding: var(--space-6); border-radius: var(--radius-lg);
+    background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--color-accent) 22%, var(--color-bg-alt)) 0%, var(--color-bg-alt) 60%);
+    border: 1px solid var(--color-border); color: var(--color-ink); text-decoration: none;
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+  .hunsure:hover { border-color: color-mix(in srgb, var(--color-accent) 55%, transparent); }
+  .hunsure__compass { width: 3.5rem; height: 3.5rem; fill: none; stroke: color-mix(in srgb, var(--color-accent) 70%, transparent); stroke-width: 1.6; }
+  .hunsure__needle { fill: var(--color-accent); stroke: none; transform-origin: 24px 24px; transition: rotate 1.2s var(--ease-out); }
+  .hunsure:hover .hunsure__needle, .hunsure:focus-visible .hunsure__needle { rotate: 200deg; }
+  .hunsure__body { display: grid; gap: var(--space-2); }
+  .hunsure__title { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-xl); line-height: 1.35; }
+  .hunsure__text { color: var(--color-ink-muted); line-height: 1.75; }
+  .hunsure__go { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-bold); color: var(--color-link); }
+
+  /* the call */
+  .hcta { padding-block-start: 0; }
+  .hcta__in {
+    display: grid; justify-items: start; gap: var(--space-4); padding: var(--space-7) var(--space-6); border-radius: var(--radius-lg);
+    background:
+      radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 70%),
+      var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+  }
+  :global([dir='rtl']) .hcta__in { background: radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 70%), var(--color-bg-alt); }
+  .hcta__title { font-size: clamp(1.8rem, 1.2rem + 2.4vw, 3rem); line-height: 1.3; }
+  .hcta__text { max-width: 52ch; font-size: var(--text-lg); line-height: 1.8; color: var(--color-ink-muted); }
+  .hcta__in .btn { margin-block-start: var(--space-2); }
+
+  @media (min-width: 640px) {
+    .hcards__grid[data-n='2'] { grid-template-columns: repeat(2, 1fr); }
+    .hunsure { grid-template-columns: auto 1fr auto; }
+    .hunsure__go { grid-column: auto; }
+    .hcta__in { padding: var(--space-8); }
+  }
+  @media (min-width: 1024px) {
+    .hcards__grid[data-n='3'] { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 1280px) {
+    .hcards__grid[data-n='8'] { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
