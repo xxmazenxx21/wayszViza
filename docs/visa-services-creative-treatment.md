@@ -61,10 +61,11 @@ scrub that only a sequence could give.
   the exit to navy; FINALE: the window frame in UI navy with a thin sky lip and its own pointer parallax.
 - Scenes own scroll and talk to the act through `bridge.airport` (`journey` / `finale` plates: videos + frame ids,
   chapters, mix, wipe, exit; pointer, side). Scenes never import three.
-- Videos: `public/media/video/airport-{approach,corridor,gates,takeoff}.mp4` (1920×1080) · `-hd.mp4` (2560×1440, for
-  screens that draw more than ~2200 px wide) · `-m.mp4` (816×1440 portrait crops for phones) · `-poster(-hd|-m).webp`.
+- Videos: `public/media/video/airport-{approach,corridor,gates,takeoff}.mp4` (1920×1080) · `-m.mp4` (720×1280 portrait
+  crops for phones) · `-poster(-hd|-m).webp`. H.264 20 fps, a keyframe every 4 frames, no B-frames.
   One shared loader (`src/motion/reel.ts`): each chapter is fetched whole as a Blob (seeking never waits for the
-  network); one seek in flight, the newest target wins; frames announced by requestVideoFrameCallback. Loading: nothing
+  network); the video PLAYS towards a forward target (rate 0.25–4×) and seeks only backwards / on jumps (one seek in
+  flight, the newest target wins); frames announced by requestVideoFrameCallback. Loading: nothing
   but the hero poster before the first interaction; then the hero and the corridor; then one chapter ahead.
 
 ## Budgets (measured in the PR report)

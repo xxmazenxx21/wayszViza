@@ -12,7 +12,7 @@ import { SplitText } from 'gsap/SplitText';
 import type { Scene } from '../index';
 import { airport } from '../stage/bridge';
 import { addAct, getStage } from '../stage';
-import { getAirportReel, paintCover } from '../reel';
+import { getAirportReel, paintCover, reelDebug } from '../reel';
 
 const TAKEOFF = 3;                                           // the chapter (AIRPORT_CHAPTERS)
 const clamp01 = gsap.utils.clamp(0, 1);
@@ -50,6 +50,7 @@ const scene: Scene = (root, env) => {
     if (key === painted) return;                               // nothing changed: no redraw
     painted = key;
     paintCover(ctx, a.video);
+    reelDebug?.drawn('finale', a.video, TAKEOFF);
     root.classList.add('is-painted');
   };
   reel.onFrame(paint);

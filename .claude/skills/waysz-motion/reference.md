@@ -333,9 +333,10 @@ starts from exactly it), `sky-all` (css tier: behind the hero once the title set
 <section class="tcta" data-scene="airport-cta"><div class="tcta__stage stage-host"></div>…</section>   <!-- finale host -->
 ```
 
-- Real footage at full quality: four chapter VIDEOS (`public/media/video/airport-{approach,corridor,gates,takeoff}[-hd|-m].mp4`,
-  H.264, 20 fps, a keyframe every 12 frames), scrubbed by ONE shared `Reel` (`motion/reel.ts`): each fetched whole as a
-  Blob; `seek(c, progress)` keeps one seek in flight (newest target wins); requestVideoFrameCallback bumps a frame id.
+- Real footage at full quality: four chapter VIDEOS (`public/media/video/airport-{approach,corridor,gates,takeoff}[-m].mp4`,
+  H.264, 20 fps, a keyframe every 4 frames, no B-frames), driven by ONE shared `Reel` (`motion/reel.ts`): each fetched whole
+  as a Blob; `seek(c, progress)` stores the target, the ticker eases to it and PLAYS forward (0.25–4×), seeks backwards /
+  on jumps (one in flight, newest wins); requestVideoFrameCallback bumps a frame id. Dev counter: `?debug=reel`.
   Loading: nothing but the hero poster before the first interaction → the hero + corridor → one chapter ahead.
 - `createAirportAct(host, 'journey' | 'finale', desktop)` — one act, two hosts; ONE full-screen quad, 1 draw call, two
   plate textures whose image is the chapter's `<video>` (uploaded only on a new frame, linear, no mipmaps). The act sets

@@ -16,6 +16,7 @@ import type { Act } from '../stage';
 import { airport, type AirportPlate } from '../bridge';
 import { fragment, vertex } from '../shaders/airport.glsl';
 import { token } from './util';
+import { reelDebug } from '../../reel';
 
 /** per chapter (approach · corridor · gates · takeoff): white balance gains r · g · b and contrast — a light match only */
 const MATCH: [number, number, number, number][] = [
@@ -32,6 +33,10 @@ function plateTexture() {
   t.colorSpace = NoColorSpace;                            // display space: footage in → footage out
   t.minFilter = t.magFilter = LinearFilter;
   t.generateMipmaps = false;
+  // flagged as a video texture, three uploads it with texImage2D: Chromium's GPU copy of a <video> frame (~3 ms at
+  // 1080p). A plain texture goes through texStorage2D + texSubImage2D, a CPU path there (~36 ms per frame).
+  // update() is three's per-render hook for videos: a no-op, the act sets needsUpdate itself on a new frame.
+  Object.assign(t, { isVideoTexture: true, update() {} });
   return t;
 }
 
@@ -68,10 +73,16 @@ export function createAirportAct(host: HTMLElement, mode: 'journey' | 'finale', 
   const xTo = gsap.quickTo(pointer, 'x', { duration: 1.4, ease: 'power3.out' });
   const yTo = gsap.quickTo(pointer, 'y', { duration: 1.4, ease: 'power3.out' });
 
-  /** upload the video's current frame (a GPU copy in the browser) — only once it has one (HAVE_CURRENT_DATA): before
-   *  that the upload is empty (Firefox: "uploading zeros"); the caller retries on the next tick */
+  /** upload the video's current frame (a GPU copy in the browser) whenever its frame id changes. Only a video that has
+   *  never decoded a frame is skipped (an empty upload — Firefox: "uploading zeros"; the caller retries on the next
+   *  tick): once per video. After that readyState is not checked — it drops below 2 during every seek, and the reel
+   *  starts a new seek only after the last presented frame had one tick to be drawn. */
+  const decoded = new WeakSet<HTMLVideoElement>();
   const upload = (t: Texture, video: HTMLVideoElement, size: Vector2) => {
-    if (video.readyState < 2) return false;
+    if (!decoded.has(video)) {
+      if (video.readyState < 2) return false;
+      decoded.add(video);
+    }
     t.image = video;
     t.needsUpdate = true;
     size.set(video.videoWidth || 16, video.videoHeight || 9);
@@ -88,7 +99,7 @@ export function createAirportAct(host: HTMLElement, mode: 'journey' | 'finale', 
       uniforms.uTime.value = time;
       if (desktop && mode === 'finale') { xTo(airport.pointer.x); yTo(airport.pointer.y); }
       if (state.a && (state.aId !== shownA || state.a !== videoA)) {
-        if (upload(tA, state.a, uniforms.uASize.value)) { shownA = state.aId; videoA = state.a; }
+        if (upload(tA, state.a, uniforms.uASize.value)) { shownA = state.aId; videoA = state.a; reelDebug?.drawn(mode, state.a, state.aChapter); }
       }
       if (state.b && state.mix > 0 && (state.bId !== shownB || state.b !== videoB)) {
         if (upload(tB, state.b, uniforms.uBSize.value)) { shownB = state.bId; videoB = state.b; }

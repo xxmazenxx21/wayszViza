@@ -15,7 +15,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Scene } from '../index';
 import { AIRPORT_WIPE, airport } from '../stage/bridge';
 import { addAct } from '../stage';
-import { getAirportReel, paintCover } from '../reel';
+import { getAirportReel, paintCover, reelDebug } from '../reel';
 
 const clamp01 = gsap.utils.clamp(0, 1);
 const EVENTS = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown', 'scroll'] as const;
@@ -85,6 +85,7 @@ const scene: Scene = (host, env) => {
     if (key === painted) return;                               // nothing changed: no redraw
     painted = key;
     paintCover(ctx, a.video);
+    reelDebug?.drawn('journey', a.video, A);
     if (b) paintCover(ctx, b.video, wipe === AIRPORT_WIPE.door ? clamp01((mix - 0.3) / 0.5) : clamp01((mix - 0.2) / 0.6));
     if (exit > 0) { ctx.globalAlpha = exit; ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.globalAlpha = 1; }
     film.classList.add('is-painted');                          // the poster steps aside (CSS)
