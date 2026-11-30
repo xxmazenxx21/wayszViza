@@ -11,7 +11,7 @@
   "nav": {
     "label": "Main navigation",
     "home": "Home",
-    "visaServices": "Visa services",
+    "visaServices": "Our services",
     "findVisa": "Find your visa",
     "consult": "Request a consultation",
     "main": "WaysZ",
@@ -21,7 +21,7 @@
     "contact": "Contact",
     "categories": "Visa types",
     "services": "Our services",
-    "submenu": "Visa services menu",
+    "submenu": "Our services menu",
     "groups": {
       "visit": "Visit",
       "study": "Study",
@@ -36,7 +36,7 @@
       "student": "Student visa",
       "work": "Work visas",
       "residence": "Residence & investment",
-      "services": "Our services",
+      "services": "Visa services",
       "translation": "Certified Translation & Interpreting"
     },
     "tileLines": {

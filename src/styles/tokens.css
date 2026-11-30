@@ -139,6 +139,14 @@
   --color-accent-strong: var(--sky-600);  /* button bg for white text (AA) */
   --color-accent-ink: var(--sky-700);
   --logo-plane:       var(--sky-500);
+  /* the six emblems of the «خدماتنا» header panel and the hub pages (src/data/hubs.ts): one hue each, like the
+     WaysZ panel's areas. Lines on the night panel: ≥ 5.2:1 on --midnight-700 (hover), AA non-text. */
+  --color-emblem-visit:       var(--sky-400);     /* the Visa blue */
+  --color-emblem-study:       #A795F2;            /* lavender */
+  --color-emblem-work:        var(--horizon-400); /* dusk amber */
+  --color-emblem-residence:   #3FC49B;            /* jade */
+  --color-emblem-services:    #EE8A9E;            /* rose */
+  --color-emblem-translation: var(--cyan-400);    /* air between two languages */
 }
 [data-site="visa"] .theme-dark { --color-link: var(--sky-400); }   /* links on dark sections: sky, not horizon */
 [data-site="visa"] [data-brand="main"] {   /* WaysZ's own amber, e.g. the Home §1.9 boarding pass that leads to waysz.org */

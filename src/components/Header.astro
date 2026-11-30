@@ -2,7 +2,7 @@
 /**
  * Site header. Hide/show + solid state: motion/globals/header.ts
  * «خدمات التأشيرات» = WaysZ's «خدماتنا» mega panel (WaysZ src/components/Header.astro), with this site's data: a link to
- * /visa-services/ + a caret button (aria-expanded) that opens a panel of SIX tiles (3 × 2: emblem, name, one line —
+ * /visa-services/ («خدماتنا», i18n nav.visaServices) + a caret button (aria-expanded) that opens a panel of SIX tiles (3 × 2: emblem, name, one line —
  * src/data/hubs.ts VISA_TILES) and «كل الخدمات» (/visa-services/) under them. Mouse: opens on hover (close delay);
  * keyboard: the caret, ↑/↓ move between the panel's links, Esc closes it and returns to the caret; it closes when focus
  * leaves it. No JS on wide screens: hover / focus-within. Phones: an accordion row in the menu.
@@ -30,7 +30,7 @@ const links = [
   { href: localizePath('/contact/', lang), label: t.nav.contact },
 ];
 const tiles = VISA_TILES.map((m) => ({
-  key: m.key, label: m.name[lang], line: m.line[lang], href: localizePath(m.href, lang), emblem: m.emblem,
+  key: m.key, label: m.name[lang], line: m.line[lang], href: localizePath(m.href, lang), emblem: m.emblem, color: m.color,
 }));
 const allHref = localizePath('/visa-services/', lang);
 // the 404 page exists once (Arabic, with an English link): its language switch goes to the other home page
@@ -63,7 +63,7 @@ const isCurrent = (href: string) =>
                     <ul class="sub__tiles" role="list" aria-label={t.nav.visaServices}>
                       {tiles.map((m) => (
                         <li>
-                          <a class="tile" href={m.href} aria-current={isCurrent(m.href) ? 'page' : undefined}>
+                          <a class="tile" href={m.href} style={`--emblem: ${m.color}`} aria-current={isCurrent(m.href) ? 'page' : undefined}>
                             <svg class="tile__mark" viewBox="0 0 48 48" width="32" height="32" aria-hidden="true" set:html={m.emblem} />
                             <span class="tile__text">
                               <span class="tile__name">{m.label}</span>
@@ -258,13 +258,13 @@ const isCurrent = (href: string) =>
   }
   .tile__mark {
     flex: none; margin-block-start: 2px;
-    fill: none; stroke: var(--color-accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+    fill: none; stroke: var(--emblem, var(--color-accent)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
   }
   .tile__text { display: grid; gap: var(--space-1); }
   .tile__name { font-weight: var(--weight-bold); font-size: var(--text-base); line-height: 1.3; }
   .tile__line { font-size: var(--text-sm); color: var(--color-ink-muted); line-height: 1.5; }
   .site-nav .tile:hover, .site-nav .tile:focus-visible { background: var(--color-surface); }
-  .site-nav .tile[aria-current='page'] { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+  .site-nav .tile[aria-current='page'] { background: color-mix(in srgb, var(--emblem, var(--color-accent)) 14%, transparent); }
   .site-nav .sub__all {
     display: inline-flex; align-items: center; gap: var(--space-2);
     font-weight: var(--weight-bold); color: var(--color-ink);

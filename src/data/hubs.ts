@@ -5,7 +5,8 @@
  *   2 student   → the student-visa page itself (one item needs no hub)
  *   6 translation → the existing Certified Translation & Interpreting page (no hub)
  * Hub members come from src/content/visas/ (brief v3 §2 groups · §3 services, in their `order`), so a new visa file joins
- * its hub by itself. Tile names and lines: i18n `nav.tiles.<key>` / `nav.tileLines.<key>`; emblems below (48 × 48, stroke).
+ * its hub by itself. Tile names and lines: i18n `nav.tiles.<key>` / `nav.tileLines.<key>`; emblems below (48 × 48, stroke),
+ * each in its own hue (`--color-emblem-*`, tokens.css [data-site="visa"]).
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../i18n';
@@ -68,7 +69,13 @@ const TILE_PAGE: Record<TileKey, string> = {
   translation: '/visa-services/translation-attestation/',
 };
 
-export interface VisaTile { key: TileKey; href: string; name: Record<Lang, string>; line: Record<Lang, string>; emblem: string }
+/** each emblem's own hue (tokens.css, [data-site="visa"] block) — the panel tile and, for hubs, the hub page */
+export const EMBLEM_COLOR: Record<TileKey, string> = {
+  visit: 'var(--color-emblem-visit)', student: 'var(--color-emblem-study)', work: 'var(--color-emblem-work)',
+  residence: 'var(--color-emblem-residence)', services: 'var(--color-emblem-services)', translation: 'var(--color-emblem-translation)',
+};
+
+export interface VisaTile { key: TileKey; href: string; name: Record<Lang, string>; line: Record<Lang, string>; emblem: string; color: string }
 /** the six tiles of the header panel, in the menu's order */
 export const VISA_TILES: VisaTile[] = (['visit', 'student', 'work', 'residence', 'services', 'translation'] as TileKey[]).map((key) => ({
   key,
@@ -76,4 +83,5 @@ export const VISA_TILES: VisaTile[] = (['visit', 'student', 'work', 'residence',
   name: { ar: ar.nav.tiles[key], en: en.nav.tiles[key] },
   line: { ar: ar.nav.tileLines[key], en: en.nav.tileLines[key] },
   emblem: EMBLEM[key],
+  color: EMBLEM_COLOR[key],
 }));

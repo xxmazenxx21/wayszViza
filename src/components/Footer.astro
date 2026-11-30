@@ -48,8 +48,8 @@ const social = (Object.entries(site.social) as [SocialNetwork, string][]).filter
       <ul role="list">{list('category').map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
     </nav>
 
-    <nav aria-label={t.nav.services}>
-      <h2>{t.nav.services}</h2>
+    <nav aria-label={t.nav.tiles.services}>
+      <h2>{t.nav.tiles.services}</h2>
       <ul role="list">{list('service').map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
     </nav>
 

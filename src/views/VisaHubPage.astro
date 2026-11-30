@@ -13,7 +13,7 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../lib/site';
-import { EMBLEM, HUB_SLUG, hubMembers, type HubKey } from '../data/hubs';
+import { EMBLEM, EMBLEM_COLOR, HUB_SLUG, hubMembers, type HubKey } from '../data/hubs';
 import { localizePath, useTranslations, type Lang } from '../i18n';
 import tourist from '../assets/media/visa-tourist.jpg';
 import family from '../assets/media/visa-family.jpg';
@@ -100,14 +100,14 @@ const COPY: Record<HubKey, Record<Lang, { intro: string; description: string; ca
   services: {
     ar: {
       intro: 'خدمات تكمّل ملف تأشيرتك من أول سؤال حتى يوم موعدك: تقييم الملف، وتجهيز المستندات، والخطابات، والاستعداد للمقابلة، والحجوزات، وحتى مراجعة الرفض وإعادة التقديم. اختر ما تحتاجه منها، أو اترك لنا ترتيب الملف كاملًا معك.',
-      description: 'خدمات WaysZ Visa: استشارة التأشيرة وتقييم الملف، وجاهزية المستندات، والخطابات، والاستعداد للمقابلة، وحجز الموعد، وحجوزات السفر، ومراجعة الرفض، وتأشيرات الشركات.',
+      description: 'خدمات التأشيرات من WaysZ Visa: استشارة التأشيرة وتقييم الملف، وجاهزية المستندات، والخطابات، والاستعداد للمقابلة، وحجز الموعد، وحجوزات السفر، ومراجعة الرفض، وتأشيرات الشركات.',
       cards: 'اختر ما يحتاجه ملفك',
       ctaTitle: 'ابدأ بتقييم ملفك',
       ctaText: 'احجز استشارة نقيّم فيها وضعك، ونحدد معك الخدمات التي يحتاجها ملفك فعلًا.',
     },
     en: {
       intro: 'Services that complete your visa file from the first question to your appointment day: file assessment, document preparation, letters, interview preparation, bookings — and refusal review and reapplication. Choose what you need, or let us put the whole file together with you.',
-      description: 'WaysZ Visa services: visa consultation and file assessment, document readiness, letters, interview preparation, appointment booking, travel bookings, refusal review and corporate visas.',
+      description: 'Visa services from WaysZ Visa: visa consultation and file assessment, document readiness, letters, interview preparation, appointment booking, travel bookings, refusal review and corporate visas.',
       cards: 'Choose what your file needs',
       ctaTitle: 'Start with a file assessment',
       ctaText: 'Book a consultation in which we assess your situation and decide with you which services your file really needs.',
@@ -133,7 +133,7 @@ const cards = (await hubMembers(hub)).map((e) => {
 const arrow = 'M5 12h14m-6-6 6 6-6 6';                    // forward (flips in RTL with .icon-dir)
 ---
 <BaseLayout lang={lang} title={`${title} | ${site.name}`} description={copy.description} headerOverlay>
-  <div class="hub theme-dark" data-hub={HUB_SLUG[hub]}>
+  <div class="hub theme-dark" data-hub={HUB_SLUG[hub]} style={`--emblem: ${EMBLEM_COLOR[hub]}`}>
     <section class="hhero" aria-labelledby="hhero-title">
       <div class="hhero__glow" aria-hidden="true"></div>
       <svg class="hhero__mark" viewBox="0 0 48 48" aria-hidden="true" set:html={EMBLEM[hub]} />
@@ -227,7 +227,7 @@ const arrow = 'M5 12h14m-6-6 6 6-6 6';                    // forward (flips in R
   .hhero__mark {
     position: absolute; z-index: -1; inset-block-start: calc(76px + var(--space-6)); inset-inline-end: 4%;
     width: min(36vw, 22rem); height: auto; pointer-events: none;
-    fill: none; stroke: color-mix(in srgb, var(--color-accent) 30%, transparent); stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round;
+    fill: none; stroke: color-mix(in srgb, var(--emblem) 34%, transparent); stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round;
   }
   .hhero__crumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-ink-muted); }
   .hhero__crumb li + li::before { content: '/'; margin-inline-end: var(--space-2); opacity: 0.6; }
@@ -252,8 +252,8 @@ const arrow = 'M5 12h14m-6-6 6 6-6 6';                    // forward (flips in R
   .hcard__media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: scale var(--dur-slow) var(--ease-out); }
   .hcard__media::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 55%, transparent), transparent 55%); }
   .hcard__link:hover .hcard__media :global(img), .hcard__link:focus-visible .hcard__media :global(img) { scale: 1.05; }
-  .hcard__media--icon { display: grid; place-items: center; background: radial-gradient(80% 90% at 30% 20%, color-mix(in srgb, var(--color-accent) 22%, var(--color-bg-alt)), var(--color-bg-alt) 70%); }
-  .hcard__media--icon svg { width: 4.5rem; height: 4.5rem; fill: none; stroke: var(--color-accent); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; transition: scale var(--dur-slow) var(--ease-out); }
+  .hcard__media--icon { display: grid; place-items: center; background: radial-gradient(80% 90% at 30% 20%, color-mix(in srgb, var(--emblem) 18%, var(--color-bg-alt)), var(--color-bg-alt) 70%); }
+  .hcard__media--icon svg { width: 4.5rem; height: 4.5rem; fill: none; stroke: var(--emblem); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; transition: scale var(--dur-slow) var(--ease-out); }
   .hcard__link:hover .hcard__media--icon svg { scale: 1.08; }
   .hcard__body { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; padding: var(--space-5) var(--space-5) var(--space-6); }
   .hcard__en { font-size: var(--text-xs); color: var(--color-ink-muted); letter-spacing: 0.02em; }
