@@ -1,0 +1,87 @@
+---
+/**
+ * «خدماتنا» / Our Services — /visa-services/our-services/ (+ /en/), the header panel «خدمات التأشيرات» → «خدماتنا».
+ * «مكتب المستشار» / "The Consultant's Desk" (docs/our-services-creative-treatment.md): a consultant's desk at night,
+ * real-time 3D (stage act `desk`) behind the whole page — ONE stage host that CSS keeps on screen (sticky); the sections
+ * scroll over it and drive its camera, its lamp and its nine objects (scene desk-thread):
+ *   hero (the lamp clicks on) → «اختر ما يحتاجه ملفك» → the nine services of brief v3 §3, one station each (the object
+ *   lifts, transforms, settles) → «لست متأكدًا من نوع تأشيرتك؟» (the compass) → the call (the light narrows on the pad).
+ * The services come from src/content/visas/ (kind 'service', in their order — translation-attestation links to the
+ * Certified Translation page, its static route). css tier / no JS: our own stills of the desk
+ * (scripts/render-desk-still.mjs) behind / beside the same content. SEO: as before (title «خدماتنا», the same description).
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from './our-services/Hero.astro';
+import Services from './our-services/Services.astro';
+import Cta from './our-services/Cta.astro';
+import { site } from '../lib/site';
+import { DESK_SERVICES, DESK_TINT } from '../motion/stage/bridge';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const COPY = {
+  ar: {
+    intro: 'كل ملف تأشيرة يبدأ على مكتب: سؤال واضح، وأوراق مرتبة، وخطة تعرف خطوتها التالية. تسع خدمات ترافق ملفك من أول استشارة حتى يوم الموعد، وما بعد الرفض أيضًا. اختر ما يحتاجه ملفك، أو اترك لنا ترتيبه كاملًا معك.',
+    description: 'خدمات التأشيرات من WaysZ Visa: استشارة التأشيرة وتقييم الملف، وجاهزية المستندات، والخطابات، والاستعداد للمقابلة، وحجز الموعد، وحجوزات السفر، ومراجعة الرفض، وتأشيرات الشركات.',
+    cards: 'اختر ما يحتاجه ملفك',
+    cardsLine: 'الخدمات الأربع الأساسية أولًا، ثم ما يكمّل ملفك: مراجعة الرفض، وحجز الموعد، والحجوزات، والترجمة المعتمدة، وملفات الشركات والوفود.',
+    unsure: { title: 'لست متأكدًا من نوع تأشيرتك؟', text: 'أجب عن أسئلة قصيرة في أقل من دقيقة، ونرشح لك نوع التأشيرة الأقرب لحالتك.' },
+    ctaTitle: 'ابدأ بتقييم ملفك',
+    ctaText: 'احجز استشارة نقيّم فيها وضعك، ونحدد معك الخدمات التي يحتاجها ملفك فعلًا.',
+  },
+  en: {
+    intro: 'Every visa file starts on a desk: a clear question, documents in order, and a plan that knows its next step. Nine services stay with your file from the first consultation to appointment day — and after a refusal, too. Choose what your file needs, or let us put the whole file together with you.',
+    description: 'Visa services from WaysZ Visa: visa consultation and file assessment, document readiness, letters, interview preparation, appointment booking, travel bookings, refusal review and corporate visas.',
+    cards: 'Choose what your file needs',
+    cardsLine: 'The four core services first, then what completes your file: refusal review, appointment booking, travel bookings, certified translation and files for companies and delegations.',
+    unsure: { title: 'Not sure which visa you need?', text: 'Answer a few short questions in under a minute and we’ll suggest the visa type closest to your situation.' },
+    ctaTitle: 'Start with a file assessment',
+    ctaText: 'Book a consultation in which we assess your situation and decide with you which services your file really needs.',
+  },
+}[lang];
+
+// the nine services of brief v3 §3, in their order — the act's stations follow DESK_SERVICES: fail the build if they drift
+const entries = (await getCollection('visas')).filter((e) => e.data.kind === 'service').sort((a, b) => a.data.order - b.data.order);
+if (entries.map((e) => e.id).join() !== DESK_SERVICES.join()) {
+  throw new Error('[our-services] the services in src/content/visas/ no longer match DESK_SERVICES in src/motion/stage/bridge.ts');
+}
+const services = entries.map((e) => ({
+  id: e.id,
+  href: localizePath(`/visa-services/${e.id}/`, lang),
+  name: e.data[lang].name,
+  en: e.data.en.name,
+  short: e.data[lang].short ?? e.data[lang].description,
+  tint: `var(--color-emblem-${DESK_TINT[e.id as (typeof DESK_SERVICES)[number]]})`,
+}));
+const consult = localizePath('/consultation/', lang) + '?service=visa-consultation';
+---
+<BaseLayout lang={lang} title={`${t.nav.visaServices} | ${site.name}`} description={COPY.description} headerOverlay>
+  <div class="desk theme-dark">
+    <div class="desk__stage stage-host" data-scene="desk-thread" aria-hidden="true"></div>
+    <div class="desk__body">
+      <Hero lang={lang} title={t.nav.visaServices} crumb={t.nav.tiles.services} intro={COPY.intro} consult={consult} more={COPY.cards} />
+      <Services lang={lang} heading={COPY.cards} line={COPY.cardsLine} services={services} unsure={COPY.unsure} />
+      <Cta lang={lang} title={COPY.ctaTitle} text={COPY.ctaText} href={consult} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  /* One stage host for the whole page: it sticks to the screen while the sections scroll over it. */
+  .desk { position: relative; background: var(--color-bg); overflow-x: clip; }
+  .desk__stage { position: sticky; inset: 0 auto auto 0; width: 100%; height: 100vh; height: 100lvh; }
+  .desk__body { position: relative; margin-block-start: -100vh; margin-block-start: -100lvh; }
+  /* without JS there is no canvas: the sections simply follow each other */
+  html:not(.js) .desk__stage { display: none; }
+  html:not(.js) .desk__body { margin-block-start: 0; }
+  /* our stills of the desk (css tier, no JS) step aside once the canvas paints — the service stills are then never loaded */
+  .desk-still { transition: opacity 0.9s var(--ease-out); }
+  .desk__stage.is-drawing ~ .desk__body .desk-still { opacity: 0; }
+  .desk__stage.was-drawing ~ .desk__body .desk-still--lazy { display: none; }
+  /* dev: re-rendering the stills (scripts/render-desk-still.mjs) */
+  .is-poster .desk__body { visibility: hidden; }
+</style>

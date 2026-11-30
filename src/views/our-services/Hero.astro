@@ -1,0 +1,106 @@
+---
+/**
+ * «خدماتنا» — hero. Scene: motion/scenes/desk-hero.ts. Breadcrumb (as before), the title (words rise: data-intro on the h1
+ * only), the intro (the LCP — never hidden), the call and a link down to the services. Behind it the act `desk`: the desk in
+ * moonlight; the lamp clicks on once the title is up. css tier / no JS: our stills of the desk, full screen so the text
+ * stays the largest paint — lamp off first (eager), then the lamp-on still swapped in with a CSS flicker (no JS: at once).
+ */
+import { localizePath, useTranslations, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; title: string; crumb: string; intro: string; consult: string; more: string }
+const { lang, title, crumb, intro, consult, more } = Astro.props;
+const t = useTranslations(lang);
+---
+<section class="dhero" data-scene="desk-hero" data-shot="hero" data-waypoint aria-labelledby="dhero-title">
+  <div class="dhero__sticky">
+    <div class="dhero__still desk-still" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 1023px)" srcset="/media/img/desk-hero-m.webp" width="780" height="1688" />
+        <img src="/media/img/desk-hero.webp" alt="" width="2400" height="1000" decoding="async" fetchpriority="high" />
+      </picture>
+      <picture class="dhero__still--on">
+        <source media="(max-width: 1023px)" data-srcset="/media/img/desk-hero-on-m.webp" width="780" height="1688" />
+        <img data-src="/media/img/desk-hero-on.webp" alt="" width="2400" height="1000" decoding="async" />
+      </picture>
+      <noscript>
+        <picture class="dhero__still--nojs">
+          <source media="(max-width: 1023px)" srcset="/media/img/desk-hero-on-m.webp" width="780" height="1688" />
+          <img src="/media/img/desk-hero-on.webp" alt="" width="2400" height="1000" decoding="async" />
+        </picture>
+      </noscript>
+    </div>
+    <div class="dhero__scrim" aria-hidden="true"></div>
+    <div class="dhero__content container">
+      <nav class="dhero__crumb" aria-label={t.visa.crumb}>
+        <ol role="list">
+          <li><a href={localizePath('/visa-services/', lang)}>{t.nav.visaServices}</a></li>
+          <li aria-current="page">{crumb}</li>
+        </ol>
+      </nav>
+      <h1 class="dhero__title" id="dhero-title" data-intro>{title}</h1>
+      <p class="dhero__lead">{intro}</p>
+      <div class="dhero__actions">
+        <a class="btn btn--accent dhero__btn" href={consult} data-magnetic>{t.cta.start}</a>
+        <a class="link-arrow dhero__more" href="#desk-services">
+          {more}
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dhero { position: relative; }
+  .dhero__sticky { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; }
+  :global(.js) .dhero { height: 190vh; height: 190lvh; }
+  :global(.js) .dhero__sticky { position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 34rem; }
+  :global(.js) .dhero__content { padding-block-end: calc(100lvh - 100svh + var(--space-8)); }
+
+  .dhero__still { position: absolute; inset: 0; pointer-events: none; }
+  .dhero__still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+  :global(.dhero__still--nojs img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+  @media (min-width: 1024px) {
+    :global(.dhero__still--nojs img) { object-position: 0% 50%; }
+    :global([dir='rtl'] .dhero__still--nojs img) { object-position: 100% 50%; }
+  }
+  /* the lamp clicks on: the lamp-on still over the lamp-off one, with the same flicker as the act */
+  .dhero__still--on img { opacity: 0; }
+  :global(.dhero.is-lit) .dhero__still--on img { animation: dhero-click 0.62s linear forwards; }
+  @keyframes dhero-click {
+    0% { opacity: 0; } 8% { opacity: 0.7; } 18% { opacity: 0.12; } 32% { opacity: 0.85; } 44% { opacity: 0.35; } 100% { opacity: 1; }
+  }
+  .dhero__scrim {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 95%, transparent) 0%, color-mix(in srgb, var(--color-bg) 74%, transparent) 44%, transparent 72%);
+  }
+  @media (min-width: 1024px) {
+    .dhero__sticky { align-items: center; }
+    /* the wide stills are panoramas with the desk in the middle: this puts it on the free side (it never mirrors) */
+    .dhero__still img { object-position: 0% 50%; }
+    :global([dir='rtl']) .dhero__still img { object-position: 100% 50%; }
+    .dhero__scrim { background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 90%, transparent) 0%, color-mix(in srgb, var(--color-bg) 56%, transparent) 38%, transparent 62%); }
+    :global([dir='rtl']) .dhero__scrim { background: linear-gradient(to left, color-mix(in srgb, var(--color-bg) 90%, transparent) 0%, color-mix(in srgb, var(--color-bg) 56%, transparent) 38%, transparent 62%); }
+  }
+
+  .dhero__content { position: relative; z-index: 2; padding-block: calc(76px + var(--space-7)) var(--space-8); }
+  .dhero__crumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .dhero__crumb li + li::before { content: '/'; margin-inline-end: var(--space-2); opacity: 0.6; }
+  .dhero__crumb a { color: var(--color-link); text-decoration: none; }
+  .dhero__crumb a:hover { text-decoration: underline; }
+  .dhero__crumb [aria-current] { color: color-mix(in srgb, var(--color-ink) 80%, transparent); }
+  .dhero__title {
+    margin-block-start: var(--space-5); max-width: 12ch;
+    font-size: clamp(2.8rem, 1.2rem + 6vw, 7rem); line-height: 1.02; letter-spacing: -0.025em;
+  }
+  :global([dir='rtl']) .dhero__title { letter-spacing: 0; line-height: 1.25; }
+  .dhero__lead { margin-block-start: var(--space-5); max-width: 46ch; font-size: var(--text-lg); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 90%, transparent); }
+  .dhero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); margin-block-start: var(--space-6); }
+  @media (max-width: 639px) {
+    .dhero__actions { flex-direction: column; align-items: flex-start; }
+    .dhero__lead { font-size: var(--text-base); line-height: 1.75; }
+  }
+  .dhero__btn { min-height: 54px; padding-inline: var(--space-6); }
+  .dhero__more { color: var(--color-link); font-weight: var(--weight-bold); text-decoration: none; }
+  .dhero__more:hover svg { translate: 0 4px; }
+</style>

@@ -391,6 +391,35 @@ starts from exactly it), `sky-all` (css tier: behind the hero once the title set
   `atlas-finale`). The wide stills are panoramas with the globe in the middle: `object-position` puts it on the free side
   in both directions (a map never mirrors).
 
+### desk — WaysZ Visa «خدماتنا» «مكتب المستشار» (act `desk`, scenes desk-thread · desk-hero · desk-services · desk-cta)
+
+```html
+<div class="desk theme-dark">
+  <div class="desk__stage stage-host" data-scene="desk-thread" aria-hidden="true"></div>   <!-- ONE sticky host, whole page -->
+  <div class="desk__body">                                                                 <!-- margin-top: -100lvh -->
+    <section data-scene="desk-hero" data-shot="hero">…</section>                           <!-- sticky 190lvh -->
+    <section data-shot="intro">…</section>
+    <section data-scene="desk-services"><li class="dsvc" data-shot="svc">…</li> ×9</section>   <!-- 170lvh each, card sticky -->
+    <section data-shot="unsure">…</section>
+    <section data-scene="desk-cta" data-shot="cta">…</section>                             <!-- sticky 200lvh -->
+  </div>
+</div>
+```
+
+- `createDeskAct(host)` — a night desk built in code (Poly Haven wood + leather, brass, paper), nine stations on an arc in
+  front of a brass lamp (DESK_SERVICES order = brief v3 §3; `DESK_TINT` = each service's emblem colour). Solid 3D: own render
+  target (depth, 4× MSAA, half float, mipmaps) + ONE finish pass (ACES, bloom from the mips, macro focus band, vignette, grain).
+  Lights never change in number: lamp spot (aims at the station; the head turns, the shade points) · moon (side-back rim) ·
+  hemisphere · one bounce point light (warm, tinted by the active service). Environment: a tiny token room → PMREM. Blob
+  shadows. One paper program (patched MeshStandardMaterial: procedural abstract lines per kind, lit fields, highlights, the
+  Arabic → English morph, bends, the refusal letter's flakes). `prepare`: textures, environment, compile with the target bound,
+  one full draw with culling off — nothing uploads mid-scroll.
+- Bridge `desk`: `shots` · `shot` (thread) · `push` (hero) · `lit` (the click, desk-hero) · `final` (call) · `pointer` · `side` ·
+  `compact` · `poster` (`?desk=hero|hero-on|cta|svc-<n>`). Each station: lift 0.18–0.34 · transform 0.3–0.8 · settle 0.8–0.95
+  of its block; objects stay transformed after their block (a pure function of the scroll position).
+- css tier / no JS: `scripts/render-desk-still.mjs` → `desk-hero(-m)` (lamp off, LCP) → CSS flicker to `desk-hero-on(-m)`,
+  `desk-svc-<slug>` squares beside the cards (native lazy; `display:none` once the canvas painted), `desk-cta(-m)`.
+
 ### destinations (Motion Lab) — sticky cards that stack
 
 Kept for the Motion Lab; Home uses `areas`.
@@ -440,16 +469,17 @@ paths they name live in the WaysZ repo) or add new scenes.
 | +       | Visa Services · FAQ (5, §19.2)            | —     | `accordion` + `airport-faq` (no footage) — BUILT |
 | 2.4     | Visa Services · request-consultation CTA  | act `airport` (finale host): a plane takes off at sunset beyond a big terminal window · video `airport-takeoff` | `airport-cta` (sticky 240lvh; the call rises as the plane leaves the ground; magnetic button) — BUILT |
 | 3       | Visa detail template (brief v3 §6: hero · 2b types · 2c destinations · 2d benefits · audience · help · documents · FAQ · call) — 9 categories + 9 services, «خريطة الرحلة» | act `atlas`: the night Earth with the page's countries lit and routes from Egypt (categories: their group's mood · services: the «network» world of §1.6b); the finale horizon with a plane of light · stills `atlas-<slug>(-m)` · `atlas-network(-m)` · `atlas-finale` | `atlas-thread` (one sticky host, hero → audience) · `atlas-hero` (sticky 200lvh) · `atlas-rise` (types staged from depth · benefits icons draw · audience · FAQ · «تابع رحلتك») · `atlas-destinations` (sticky, a rest per country → `atlas.stop`) · `atlas-steps` (numbered route) · `atlas-docs` (checklist ticks + «ملف جاهز» seal) · `atlas-cta` (sticky 230lvh → `takeoff`) — BUILT |
+| 3b      | Our services «خدماتنا» (`/visa-services/our-services/`: hero · «اختر ما يحتاجه ملفك» · the 9 services of §3 · «لست متأكدًا…» · call) — «مكتب المستشار» | act `desk`: a consultant's desk at night (wood, navy leather, brass lamp, paper); the lamp clicks on, the crane glides station to station, each object lifts, transforms, settles; the call: the light narrows on the pad · stills `desk-hero(-on)(-m)` · `desk-svc-<slug>` · `desk-cta(-m)` | `desk-thread` (one sticky host, whole page) · `desk-hero` (sticky 190lvh, the click → `desk.lit`) · `desk-services` (170lvh blocks, sticky cards by opacity) · `desk-cta` (sticky 200lvh → `desk.final`) — BUILT |
 | 13      | About · intro · vision / mission · values · how we work · WaysZ & WaysZ Visa · numbers & certificates · CTA | — (DOM) | globals (`data-split`, one `data-reveal` per section, `data-draw` on the WaysZ → WaysZ Visa route) · `about-sheets` (the five values settle like paper sheets, once) · `about-stats` (counters count up once) — BUILT |
 | 19.4    | Contact · intro · items · branches · follow us · quick buttons · consultation + tool cards | — (DOM) | globals only (`data-split`, `data-reveal`, `data-magnetic`) — BUILT |
 | 19.5–7  | Privacy · Terms (views/legal/LegalDoc) · 404 | — (DOM) | legal: `data-split` title + one fade · 404: CSS only (the wrong turn draws, the plane bobs) — BUILT |
 | 11      | Find your visa · the assessment tool (`/assessment/`, brief v3 §11) | — (DOM) | `paper-assess`: a deck of paper question cards, live — a deck of question cards; the answered card turns over its top edge, the next rises; back plays it reversed; the result settles with a lift, its route draws (DrawSVG). Builds the cards itself (real buttons, focus to each heading); rules in `src/lib/assessment.ts` — BUILT |
 | 12      | Consultation · intro + the application sheet (every §12 field) + §4.8 warning | — (DOM) | `paper-sheet` (heading words rise, the sheet is laid on the desk — transforms only; part rules draw once) + `form-flight` (plane on success, shake on error); success state + prefill: the view's script + `src/lib/forms.ts` — BUILT |
 
-Pins: Home may use 3 and uses 0 — the hero, §1.1 and §1.2–1.5 are CSS sticky + scrub. Other pages: max 2 (Visa Services and the
-visa detail template use 0).
+Pins: Home may use 3 and uses 0 — the hero, §1.1 and §1.2–1.5 are CSS sticky + scrub. Other pages: max 2 (Visa Services, the
+visa detail template and «خدماتنا» use 0).
 Home concept and budgets: `docs/home-creative-treatment.md` · Visa Services: `docs/visa-services-creative-treatment.md` · Visa detail
-template: `docs/visa-detail-creative-treatment.md`.
+template: `docs/visa-detail-creative-treatment.md` · «خدماتنا»: `docs/our-services-creative-treatment.md`.
 
 ## What to reuse on the next pages
 

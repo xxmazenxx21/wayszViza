@@ -132,8 +132,9 @@ wayszViza/
 ├─ docs/visa-services-creative-treatment.md  Visa Services concept «رحلة في المطار» + storyboard + budgets
 ├─ docs/home-creative-treatment.md  Home concept «مقعد الشباك» + storyboard + budgets
 ├─ docs/visa-detail-creative-treatment.md  Visa detail template «خريطة الرحلة» + storyboard + budgets
+├─ docs/our-services-creative-treatment.md  «خدماتنا» «مكتب المستشار» + storyboard + budgets
 ├─ scripts/                       Playwright QA: qa-shots · qa-policy · qa-weight · qa-fps (+ qa-browser: shared launch)
-│                                 data build: build-borders (globe borders of the explore / atlas acts) · render-cabin-still (Home stills) · render-atlas-still (visa detail stills)
+│                                 data build: build-borders (globe borders of the explore / atlas acts) · render-cabin-still (Home stills) · render-atlas-still (visa detail stills) · render-desk-still («خدماتنا» stills)
 ├─ docs/media-credits.md          one row per media file we ship (source, author, license)
 ├─ media-inbox/                   RAW downloads before optimizing — gitignored, never shipped
 ├─ public/
@@ -157,7 +158,7 @@ wayszViza/
    ├─ motion/                     index.ts · config.ts · smooth-scroll.ts · globals/ · scenes/ (the whole WaysZ toolkit:
    │  │                           unused scenes are lazy chunks and cost nothing)
    │  ├─ code-glyphs.ts           decorative code blocks: split into characters, measure where each one sits
-   │  └─ stage/                   3D layer: stage.ts (renderer + render scale) · tier.ts (WebGL or css) · bridge.ts · acts/ (cabin — the Visa Home · airport — Visa Services (real footage) · atlas — the visa detail template · flight · wipe · globe · explore · glyphs · justice · gala · sky) · shaders/
+   │  └─ stage/                   3D layer: stage.ts (renderer + render scale) · tier.ts (WebGL or css) · bridge.ts · acts/ (cabin — the Visa Home · airport — Visa Services (real footage) · atlas — the visa detail template · desk — «خدماتنا» · flight · wipe · globe · explore · glyphs · justice · gala · sky) · shaders/
    ├─ pages/                      THIN wrappers only (AR at /, EN under /en/)
    ├─ styles/                     tokens.css (identical to WaysZ's) · base.css
    └─ views/                      real page content: HomePage · VisaServicesPage · VisaDetailPage · AssessmentPage ·

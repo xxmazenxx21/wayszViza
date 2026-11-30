@@ -261,3 +261,33 @@ export const words = {
   call: wordsState(),
   poster: -1,                                // dev only (?words=<index>): one word, formed and still, on black — for the stills
 };
+
+/**
+ * WaysZ Visa — «خدماتنا» / Our Services, «مكتب المستشار» / "The Consultant's Desk" (docs/our-services-creative-treatment.md).
+ * Written by the scenes desk-thread · desk-hero · desk-cta; read by acts/desk.ts (ONE host for the whole page).
+ * The nine stations are the services of brief v3 §3 in their order (DESK_SERVICES = the slugs of src/content/visas/).
+ */
+export const DESK_SERVICES = [
+  'visa-consultation', 'document-readiness', 'application-guidance', 'appointment-preparation', 'refusal-review',
+  'appointment-booking', 'travel-bookings', 'translation-attestation', 'corporate-visas',
+] as const;
+/** the emblem colour (header panel, `--color-emblem-<key>`) that tints each service's light and card */
+export const DESK_TINT: Record<(typeof DESK_SERVICES)[number], 'visit' | 'study' | 'work' | 'residence' | 'services' | 'translation'> = {
+  'visa-consultation': 'visit', 'document-readiness': 'study', 'application-guidance': 'translation',
+  'appointment-preparation': 'residence', 'refusal-review': 'services', 'appointment-booking': 'visit',
+  'travel-bookings': 'work', 'translation-attestation': 'translation', 'corporate-visas': 'study',
+};
+export type DeskShot = 'hero' | 'intro' | 'svc' | 'unsure' | 'cta';
+/** dev only (?desk=…): a still for the css tier — the hero with the lamp off / on, one station (0…8), the call */
+export type DeskPoster = '' | 'hero' | 'hero-on' | 'cta' | `svc-${number}`;
+export const desk = {
+  shots: [] as DeskShot[],                   // the [data-shot] sections, in page order (the services: 9 × 'svc')
+  shot: 0,                                   // section index + progress inside it (0…shots.length) → camera, lamp, objects
+  push: 0,                                   // hero: 0…1 — the text leaves, the camera cranes down toward the desk
+  lit: false,                                // the lamp has clicked on (desk-hero, once the title is up)
+  final: 0,                                  // the call: 0…1 — the camera rises over the pad, the light narrows on it
+  pointer: { x: 0, y: 0 },                   // mouse over the page, −1…1 (touch never writes it)
+  side: 1 as 1 | -1,                         // 1 = LTR (text on the left, object on the right) · −1 = RTL (mirrored layout)
+  compact: false,                            // small / portrait screens: the object holds the upper part of the screen
+  poster: '' as DeskPoster,
+};

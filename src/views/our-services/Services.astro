@@ -1,0 +1,148 @@
+---
+/**
+ * «خدماتنا» — «اختر ما يحتاجه ملفك», the nine services (brief v3 §3), «لست متأكدًا من نوع تأشيرتك؟». Scenes: desk-services
+ * (cards) + desk-thread (the act: each block is one station of the desk — the object lifts, transforms and settles while its
+ * card holds). Each card is one link to the service's page (EN name on the Arabic page, name, its short line, «التفاصيل»).
+ * No numbers: the services are not a sequence. css tier: the station's square still beside its card. No JS: a plain list.
+ */
+import { localizePath, useTranslations, type Lang } from '../../i18n';
+
+interface Service { id: string; href: string; name: string; en: string; short: string; tint: string }
+interface Props { lang: Lang; heading: string; line: string; services: Service[]; unsure: { title: string; text: string } }
+const { lang, heading, line, services, unsure } = Astro.props;
+const t = useTranslations(lang);
+const arrow = 'M5 12h14m-6-6 6 6-6 6';                    // forward (flips in RTL with .icon-dir)
+---
+<section class="dintro" id="desk-services" data-shot="intro" aria-labelledby="dintro-title">
+  <div class="dintro__in container">
+    <h2 class="dintro__title" id="dintro-title" data-split="words">{heading}</h2>
+    <p class="dintro__line" data-reveal="fade">{line}</p>
+  </div>
+</section>
+
+<section class="dsvcs" data-scene="desk-services">
+  <ul class="dsvcs__list container" role="list">
+    {services.map((s) => (
+      <li class="dsvc" data-shot="svc" style={`--tint: ${s.tint}`}>
+        <div class="dsvc__hold">
+          <div class="dsvc__still desk-still desk-still--lazy" aria-hidden="true">
+            <img src={`/media/img/desk-svc-${s.id}.webp`} alt="" width="900" height="900" loading="lazy" decoding="async" />
+          </div>
+          <a class="dsvc__card" href={s.href}>
+            {lang === 'ar' && <span class="dsvc__en" lang="en" dir="ltr">{s.en}</span>}
+            <h3 class="dsvc__name">{s.name}</h3>
+            <p class="dsvc__text">{s.short}</p>
+            <span class="dsvc__go">
+              {t.cta.details}
+              <svg class="icon-dir" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={arrow} /></svg>
+            </span>
+          </a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<section class="dunsure" data-shot="unsure" aria-label={unsure.title}>
+  <div class="container">
+    <a class="dunsure__card" href={localizePath('/assessment/', lang)} data-reveal="up">
+      <svg class="dunsure__compass" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" /><circle cx="24" cy="24" r="15" stroke-dasharray="2 4" /><path class="dunsure__needle" d="M24 10l4.5 14L24 38l-4.5-14Z" /></svg>
+      <span class="dunsure__body">
+        <span class="dunsure__title">{unsure.title}</span>
+        <span class="dunsure__text">{unsure.text}</span>
+      </span>
+      <span class="dunsure__go">
+        {t.nav.findVisa}
+        <svg class="icon-dir" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={arrow} /></svg>
+      </span>
+    </a>
+  </div>
+</section>
+
+<style>
+  /* «اختر ما يحتاجه ملفك»: the crane travels from the wide shot to the first station */
+  .dintro { position: relative; padding-block: var(--space-8); }
+  :global(.js) .dintro { min-height: 90vh; min-height: 90lvh; display: grid; align-items: center; }
+  .dintro__in { max-width: var(--container, 80rem); }
+  .dintro__title { max-width: 14ch; font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1.2; }
+  .dintro__line { margin-block-start: var(--space-4); max-width: 44ch; font-size: var(--text-lg); line-height: 1.8; color: var(--color-ink-muted); }
+  .dintro__title, .dintro__line { text-shadow: 0 2px 24px color-mix(in srgb, var(--color-bg) 90%, transparent); }
+
+  /* the services — no JS: a list of rows (still + card) */
+  .dsvcs__list { display: grid; gap: var(--space-6); padding-block: var(--space-6); }
+  .dsvc__hold { display: grid; gap: var(--space-4); align-items: center; }
+  .dsvc__still { position: relative; aspect-ratio: 1; width: min(100%, 22rem); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-bg-alt); }
+  .dsvc__still img { width: 100%; height: 100%; object-fit: cover; }
+  .dsvc__still::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-border), inset 0 0 60px color-mix(in srgb, var(--color-bg) 70%, transparent); }
+
+  .dsvc__card {
+    position: relative; display: grid; gap: var(--space-2); align-content: start;
+    padding: var(--space-6); border-radius: var(--radius-lg); color: var(--color-ink); text-decoration: none;
+    background: color-mix(in srgb, var(--color-bg) 84%, transparent);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--color-bg) 90%, transparent);
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+  .dsvc__card::before {
+    content: ''; position: absolute; inset-block-start: 0; inset-inline: var(--space-6); height: 2px; border-radius: 2px;
+    background: linear-gradient(to right, var(--tint), transparent);
+  }
+  :global([dir='rtl']) .dsvc__card::before { background: linear-gradient(to left, var(--tint), transparent); }
+  .dsvc__card:hover, .dsvc__card:focus-visible { border-color: color-mix(in srgb, var(--tint) 60%, transparent); }
+  .dsvc__en { font-size: var(--text-xs); color: var(--color-ink-muted); letter-spacing: 0.02em; }
+  .dsvc__name { font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); line-height: 1.3; }
+  .dsvc__text { color: color-mix(in srgb, var(--color-ink) 82%, transparent); line-height: 1.8; }
+  .dsvc__go { display: inline-flex; align-items: center; gap: var(--space-2); margin-block-start: var(--space-3); color: var(--color-link); font-weight: var(--weight-bold); }
+  .dsvc__go svg, .dunsure__go svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: translate var(--dur-base) var(--ease-out); }
+  .dsvc__card:hover .dsvc__go svg, .dunsure__card:hover .dunsure__go svg { translate: calc(5px * var(--dir, 1)) 0; }
+  :global([dir='rtl']) .dsvcs, :global([dir='rtl']) .dunsure { --dir: -1; }
+
+  @media (min-width: 640px) {
+    .dsvc__hold { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .dsvc__card { order: -1; }
+  }
+
+  /* with JS: each service is a tall block, its card holds on screen (CSS sticky) while the object works on the desk */
+  :global(.dsvcs.is-scrub) .dsvcs__list { display: block; padding-block: 0; }
+  :global(.dsvcs.is-scrub) .dsvc { height: 170vh; height: 170lvh; }
+  :global(.dsvcs.is-scrub) .dsvc__hold { position: sticky; top: max(6rem, calc(50lvh - 11rem)); opacity: 0; pointer-events: none; }
+  :global(.dsvcs.is-scrub) .dsvc.is-active .dsvc__hold { pointer-events: auto; }
+  :global(.dsvcs.is-scrub) .dsvc__card { width: min(27rem, 40vw); }
+  @media (min-width: 1024px) {
+    :global(.dsvcs.is-scrub) .dsvc__hold { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+    :global(.dsvcs.is-scrub) .dsvc__still { justify-self: center; width: min(100%, 30rem); }
+  }
+  @media (max-width: 1023px) {
+    /* phones / portrait: the object holds the upper part of the screen, the card sits at the bottom (sticky bottom) */
+    :global(.dsvcs.is-scrub) .dsvc { height: 150vh; height: 150lvh; display: flex; flex-direction: column; justify-content: flex-end; }
+    :global(.dsvcs.is-scrub) .dsvc__hold { top: auto; bottom: calc(var(--space-4) + 4.5rem); grid-template-columns: 1fr; gap: var(--space-3); }   /* above the WhatsApp button */
+    :global(.dsvcs.is-scrub) .dsvc__card { width: 100%; padding: var(--space-5); order: 0; }
+    :global(.dsvcs.is-scrub) .dsvc__still { width: min(100%, 19rem, 38svh); justify-self: center; }
+  }
+
+  /* «لست متأكدًا…»: night glass with a compass → the assessment (the camera visits the brass compass on the desk) */
+  .dunsure { position: relative; padding-block: var(--space-7); }
+  :global(.js) .dunsure { min-height: 110vh; min-height: 110lvh; display: grid; align-items: center; }
+  .dunsure__card {
+    display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-4) var(--space-5);
+    max-width: 40rem; padding: var(--space-6); border-radius: var(--radius-lg);
+    background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--color-accent) 20%, var(--color-bg-alt)) 0%, color-mix(in srgb, var(--color-bg) 88%, transparent) 60%);
+    border: 1px solid var(--color-border); color: var(--color-ink); text-decoration: none;
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+  .dunsure__card:hover { border-color: color-mix(in srgb, var(--color-accent) 55%, transparent); }
+  .dunsure__compass { width: 3.5rem; height: 3.5rem; fill: none; stroke: color-mix(in srgb, var(--color-accent) 70%, transparent); stroke-width: 1.6; }
+  .dunsure__needle { fill: var(--color-accent); stroke: none; transform-origin: 24px 24px; transition: rotate 1.2s var(--ease-out); }
+  .dunsure__card:hover .dunsure__needle, .dunsure__card:focus-visible .dunsure__needle { rotate: 200deg; }
+  .dunsure__body { display: grid; gap: var(--space-2); }
+  .dunsure__title { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-xl); line-height: 1.35; }
+  .dunsure__text { color: var(--color-ink-muted); line-height: 1.75; }
+  .dunsure__go { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-bold); color: var(--color-link); }
+  @media (min-width: 640px) {
+    .dunsure__card { grid-template-columns: auto 1fr auto; }
+    .dunsure__go { grid-column: auto; }
+  }
+  @media (max-width: 1023px) {
+    :global(.js) .dunsure { align-items: end; padding-block-end: var(--space-6); }
+  }
+</style>

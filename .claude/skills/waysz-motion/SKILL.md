@@ -93,7 +93,10 @@ even there every GSAP scene, Lenis and the cursor run. Smoothness = the stage's 
   analytic routes from Egypt merged into one mesh, an instanced sprite mesh riding them, a camera pose per journey section
   and a flight country to country; moods per category group through scene parameters only; the finale makes the limb a
   horizon and flies a plane of light over it. The world is built once per page and shared by its two hosts; 10 draw calls,
-  13 in the finale).
+  13 in the finale),
+  `desk` (WaysZ Visa «خدماتنا» «مكتب المستشار»: a consultant's desk at night built in code — nine service objects that lift,
+  transform and settle as the crane glides station to station, a brass lamp that turns to each; own render target + one finish
+  pass; ONE host for the whole page — contract: `reference.md` → «desk»).
 - **Hand-off between acts**: the canvas moves into the host of the act that is MOST visible. While it paints
   there the host has `.is-drawing` — hide the section's DOM media with CSS on that class
   (`.host.is-drawing ~ .card .media { visibility: hidden }`); when the canvas leaves, the DOM version is back.
