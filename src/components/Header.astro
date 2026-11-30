@@ -24,7 +24,7 @@ const here = Astro.url.pathname;
 // الرئيسية · خدمات التأشيرات ▾ · اعرف تأشيرتك · من نحن · تواصل معنا · WaysZ (external, the sister site)
 const links = [
   { href: localizePath('/', lang), label: t.nav.home },
-  { href: localizePath('/visa-services/', lang), label: t.nav.visaServices, sub: true },
+  { href: localizePath('/visa-services/our-services/', lang), label: t.nav.visaServices, sub: true },   // «خدماتنا» → the services hub; hover / caret open the panel
   { href: localizePath('/assessment/', lang), label: t.nav.findVisa },
   { href: localizePath('/about/', lang), label: t.nav.about },
   { href: localizePath('/contact/', lang), label: t.nav.contact },
@@ -63,7 +63,7 @@ const isCurrent = (href: string) =>
                     <ul class="sub__tiles" role="list" aria-label={t.nav.visaServices}>
                       {tiles.map((m) => (
                         <li>
-                          <a class="tile" href={m.href} style={`--emblem: ${m.color}`} aria-current={isCurrent(m.href) ? 'page' : undefined}>
+                          <a class="tile" href={m.href} style={`--emblem: ${m.color}`} aria-current={(m.href === allHref ? here === allHref : isCurrent(m.href)) ? 'page' : undefined}>
                             <svg class="tile__mark" viewBox="0 0 48 48" width="32" height="32" aria-hidden="true" set:html={m.emblem} />
                             <span class="tile__text">
                               <span class="tile__name">{m.label}</span>

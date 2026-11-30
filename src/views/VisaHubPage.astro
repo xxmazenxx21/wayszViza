@@ -120,7 +120,8 @@ const UNSURE = {
 }[lang];
 
 const copy = COPY[hub][lang];
-const title = t.nav.tiles[hub];
+const crumb = t.nav.tiles[hub];
+const title = hub === 'services' ? t.nav.visaServices : crumb;   // /our-services/ is «خدماتنا» (the header item's name)
 const consult = localizePath('/consultation/', lang) + (hub === 'services' ? '?service=visa-consultation' : '');
 const cards = (await hubMembers(hub)).map((e) => {
   const v = e.data[lang];
@@ -141,7 +142,7 @@ const arrow = 'M5 12h14m-6-6 6 6-6 6';                    // forward (flips in R
         <nav class="hhero__crumb" aria-label={t.visa.crumb}>
           <ol role="list">
             <li><a href={localizePath('/visa-services/', lang)}>{t.nav.visaServices}</a></li>
-            <li aria-current="page">{title}</li>
+            <li aria-current="page">{crumb}</li>
           </ol>
         </nav>
         <h1 class="hhero__title" id="hhero-title" data-split="words">{title}</h1>

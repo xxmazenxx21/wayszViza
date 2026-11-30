@@ -65,7 +65,7 @@ const TILE_PAGE: Record<TileKey, string> = {
   student: '/visa-services/student-visa/',
   work: `/visa-services/${HUB_SLUG.work}/`,
   residence: `/visa-services/${HUB_SLUG.residence}/`,
-  services: `/visa-services/${HUB_SLUG.services}/`,
+  services: '/visa-services/',                          // the «خدمات التأشيرات» tile → the Visa Services page (airport)
   translation: '/visa-services/translation-attestation/',
 };
 
