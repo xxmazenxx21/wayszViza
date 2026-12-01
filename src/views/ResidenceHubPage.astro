@@ -1,0 +1,124 @@
+---
+/**
+ * «الإقامة والاستثمار» / Residence & investment — /visa-services/residence-investment/ (+ /en/), the header panel
+ * «خدمات التأشيرات» → «الإقامة والاستثمار».
+ * «جزر الحياة الجديدة» / "Islands of a New Life" (docs/residence-investment-creative-treatment.md): a dusk sky with three
+ * floating islands like architects' scale models, real-time 3D (stage act `islands`) behind the whole page — ONE stage host
+ * that CSS keeps on screen (sticky); the sections scroll over it and fly the camera (scene isles-thread):
+ *   hero (a key of light turns, the clouds part) → the neighbourhood (immigration & permanent residence) → the city block
+ *   (investor & entrepreneur) → the coast (residency & citizenship by investment) → its destinations (bridges of light to the
+ *   names) → «لست متأكدًا…» (the islands drift together) → the call (the key settles beside the button).
+ * Content from src/content/visas/ (group `residence`, in its order): names, the §7 short line + «تناسب:», the types (benefits
+ * for the investment programs), the §7b destinations. Country names: src/lib/countries.ts. Page copy below.
+ * css tier / no JS: our stills of the islands (scripts/render-isles-still.mjs) behind the same content. SEO: as before.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from './residence/Hero.astro';
+import Island, { type IslandCard } from './residence/Island.astro';
+import Bridges, { type Leg } from './residence/Bridges.astro';
+import Unsure from './residence/Unsure.astro';
+import Cta from './residence/Cta.astro';
+import { site } from '../lib/site';
+import { countries } from '../lib/countries';
+import { hubMembers } from '../data/hubs';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const COPY = {
+  ar: {
+    intro: 'إقامة دائمة تستقر فيها مع أسرتك، أو مشروع تؤسسه وتنمّيه بالخارج، أو جنسية ثانية تفتح لك ولأبنائك أبوابًا أوسع. بصفتنا وكيلًا معتمدًا لبرامج الإقامة والجنسية بالاستثمار، نقارن معك المسارات بوضوح، ونختار الأنسب لأهدافك وأسرتك، ثم نجهز ملفك بدقة من أول مستند.',
+    description: 'الهجرة والإقامة الدائمة، وتأشيرة المستثمر ورواد الأعمال، والإقامة والجنسية بالاستثمار مع WaysZ Visa، الوكيل المعتمد.',
+    more: 'اختر المسار الأقرب لأهدافك',
+    ctaTitle: 'خطط لاستقرارك واستثمارك',
+    ctaText: 'احجز استشارة نقارن فيها معك المسارات المتاحة لوضعك وأهدافك وأسرتك.',
+    unsure: { title: 'لست متأكدًا من نوع تأشيرتك؟', text: 'أجب عن أسئلة قصيرة في أقل من دقيقة، ونرشح لك نوع التأشيرة الأقرب لحالتك.' },
+  },
+  en: {
+    intro: 'A permanent home for you and your family, a business you build and grow abroad, or a second citizenship that opens wider doors for you and your children. As an authorized agent for residency and citizenship by investment programs, we compare the routes with you clearly, choose the one that fits your goals and your family, and prepare your file with care from the very first document.',
+    description: 'Immigration and permanent residence, investor and entrepreneur visas, and residency & citizenship by investment with WaysZ Visa, an authorized agent.',
+    more: 'Choose the route closest to your goals',
+    ctaTitle: 'Plan your move and your investment',
+    ctaText: 'Book a consultation in which we compare the routes open to your situation, your goals and your family.',
+    unsure: { title: 'Not sure which visa you need?', text: 'Answer a few short questions in under a minute and we’ll suggest the visa type closest to your situation.' },
+  },
+}[lang];
+
+// the three pages of the group (brief v3 §2), in their order — the act's islands are built for exactly these three
+const members = await hubMembers('residence');
+if (members.map((e) => e.id).join() !== 'immigration-residence-visa,investor-visa,investment-residency-citizenship') {
+  throw new Error('[residence] the residence group in src/content/visas/ is no longer these three pages — update views/ResidenceHubPage.astro and the act `islands`');
+}
+const [home, invest, coast] = members;
+const title = t.nav.tiles.residence;
+const consult = localizePath('/consultation/', lang);
+const card = (e: (typeof members)[number], list: 'types' | 'benefits'): IslandCard => {
+  const v = e.data[lang];
+  const items = (list === 'types' ? v.types : v.benefits) ?? [];
+  return {
+    id: e.id, href: localizePath(`/visa-services/${e.id}/`, lang), name: v.name, en: e.data.en.name,
+    text: v.summary?.text ?? v.description, fit: v.summary?.fit,
+    listTitle: list === 'types' ? t.visa.types : t.visa.benefits,
+    items: items.slice(0, 3).map((x: { title?: string; text: string }) => x.title ?? x.text),
+  };
+};
+// destinations (brief v3 §7b, from the JSON, in its order and with its labels): each country → the consultation form
+const legs: Leg[] = (coast.data[lang].destinations ?? []).map((l) => ({
+  label: l.label ?? coast.data[lang].name,
+  countries: countries(l.countries, lang).map((c) => ({ ...c, href: `${consult}?type=${coast.id}&destination=${c.code}` })),
+}));
+---
+<BaseLayout lang={lang} title={`${title} | ${site.name}`} description={COPY.description} headerOverlay>
+  <div class="isles theme-dark" style="--emblem: var(--color-emblem-residence)">
+    <div class="isles__stage stage-host" data-scene="isles-thread" aria-hidden="true"></div>
+    <div class="isles__body">
+      <Hero lang={lang} title={title} intro={COPY.intro} consult={consult} more={COPY.more} />
+      <Island lang={lang} shot="home" card={card(home, 'types')} anchor="residence-routes" />
+      <Island lang={lang} shot="invest" card={card(invest, 'types')} />
+      <Island lang={lang} shot="coast" card={card(coast, 'benefits')} />
+      <Bridges lang={lang} legs={legs} />
+      <Unsure lang={lang} title={COPY.unsure.title} text={COPY.unsure.text} />
+      <Cta lang={lang} title={COPY.ctaTitle} text={COPY.ctaText} href={consult} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  /* One stage host for the whole page: it sticks to the screen while the sections scroll over it. */
+  .isles { position: relative; background: var(--color-bg); overflow-x: clip; }
+  .isles__stage { position: sticky; inset: 0 auto auto 0; width: 100%; height: 100vh; height: 100lvh; }
+  .isles__body { position: relative; margin-block-start: -100vh; margin-block-start: -100lvh; }
+  [dir='rtl'] .isles { --dir: -1; }
+  /* without JS there is no canvas: the sections simply follow each other */
+  html:not(.js) .isles__stage { display: none; }
+  html:not(.js) .isles__body { margin-block-start: 0; }
+
+  /* our stills of the islands (css tier, no JS) — they step aside once the canvas paints */
+  .isles-still { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.6s var(--ease-out); }
+  .isles-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  @media (min-width: 1024px) {
+    .isles-still--free img { object-position: 0% 50%; }
+    [dir='rtl'] .isles-still--free img { object-position: 100% 50%; }
+  }
+  /* the still stays on top while the canvas fades in under it (0.9 s, base.css), then steps aside — no dip to navy */
+  .isles__stage.is-drawing ~ .isles__body .isles-still,
+  .isles__stage.was-drawing ~ .isles__body .isles-still { opacity: 0; visibility: hidden; transition: opacity 0.6s var(--ease-out) 0.9s, visibility 0s 1.5s; }
+  .is-poster .isles__body { visibility: hidden; }
+
+  /* the held blocks (the three islands) — no JS: one screen each, content over the still */
+  .iblock { position: relative; }
+  .iblock__screen { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; display: grid; align-items: center; }
+  .iblock__hold { position: relative; z-index: 2; padding-block: calc(76px + var(--space-6)) var(--space-8); }
+  .iblock.is-scrub { height: 240vh; height: 240lvh; }
+  .iblock.is-scrub[data-shot='coast'] { height: 220vh; height: 220lvh; }
+  .iblock.is-scrub .iblock__screen { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+  .iblock.is-scrub .iblock__hold { opacity: 0; pointer-events: none; }
+  .iblock.is-scrub.is-active .iblock__hold { pointer-events: auto; }
+  @media (max-width: 1023px) {
+    /* phones / portrait: the island holds the upper part of the screen, the card sits at the bottom (above WhatsApp) */
+    .iblock.is-scrub .iblock__screen { align-items: end; }
+    .iblock.is-scrub .iblock__hold { padding-block: var(--space-6) calc(var(--space-4) + 4.5rem); }
+  }
+</style>

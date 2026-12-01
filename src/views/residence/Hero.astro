@@ -1,0 +1,73 @@
+---
+/**
+ * «الإقامة والاستثمار» — hero. Scene: motion/scenes/isles-hero.ts. Breadcrumb, the title (words rise: data-intro on the h1
+ * only), the intro (the LCP — never hidden), the call and a link down to the routes. Behind it the act `islands`: a key of
+ * light in front of a sea of dusk clouds; once the title is up the key turns, the clouds part and the islands appear;
+ * scrolling dives after the key. css tier / no JS: our still of that first moment, full screen so the text stays the
+ * largest paint.
+ */
+import Still from './Still.astro';
+import { localizePath, useTranslations, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; title: string; intro: string; consult: string; more: string }
+const { lang, title, intro, consult, more } = Astro.props;
+const t = useTranslations(lang);
+---
+<section class="ihero" data-scene="isles-hero" data-shot="hero" data-waypoint aria-labelledby="ihero-title">
+  <div class="ihero__sticky">
+    <Still name="isles-hero" eager free />
+    <div class="ihero__scrim" aria-hidden="true"></div>
+    <div class="ihero__content container">
+      <nav class="ihero__crumb" aria-label={t.visa.crumb}>
+        <ol role="list">
+          <li><a href={localizePath('/visa-services/', lang)}>{t.nav.visaServices}</a></li>
+          <li aria-current="page">{title}</li>
+        </ol>
+      </nav>
+      <h1 class="ihero__title" id="ihero-title" data-intro>{title}</h1>
+      <p class="ihero__lead">{intro}</p>
+      <div class="ihero__actions">
+        <a class="btn btn--accent ihero__btn" href={consult} data-magnetic>{t.cta.start}</a>
+        <a class="link-arrow ihero__more" href="#residence-routes">
+          {more}
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ihero { position: relative; }
+  .ihero__sticky { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; }
+  :global(.js) .ihero { height: 200vh; height: 200lvh; }
+  :global(.js) .ihero__sticky { position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 34rem; }
+  :global(.js) .ihero__content { padding-block-end: calc(100lvh - 100svh + var(--space-8)); }
+  .ihero__scrim {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 95%, transparent) 0%, color-mix(in srgb, var(--color-bg) 74%, transparent) 48%, transparent 76%);
+  }
+  @media (min-width: 1024px) {
+    .ihero__sticky { align-items: center; }
+    .ihero__scrim { background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 92%, transparent) 0%, color-mix(in srgb, var(--color-bg) 60%, transparent) 40%, transparent 64%); }
+    :global([dir='rtl']) .ihero__scrim { background: linear-gradient(to left, color-mix(in srgb, var(--color-bg) 92%, transparent) 0%, color-mix(in srgb, var(--color-bg) 60%, transparent) 40%, transparent 64%); }
+  }
+  .ihero__content { position: relative; z-index: 2; padding-block: calc(76px + var(--space-7)) var(--space-8); }
+  .ihero__crumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .ihero__crumb li + li::before { content: '/'; margin-inline-end: var(--space-2); opacity: 0.6; }
+  .ihero__crumb a { color: var(--color-link); text-decoration: none; }
+  .ihero__crumb a:hover { text-decoration: underline; }
+  .ihero__crumb [aria-current] { color: color-mix(in srgb, var(--color-ink) 80%, transparent); }
+  .ihero__title { margin-block-start: var(--space-5); max-width: 12ch; font-size: clamp(2.6rem, 1.1rem + 5.6vw, 6.4rem); line-height: 1.04; letter-spacing: -0.025em; }
+  :global([dir='rtl']) .ihero__title { letter-spacing: 0; line-height: 1.28; }
+  .ihero__lead { margin-block-start: var(--space-5); max-width: 48ch; font-size: var(--text-lg); line-height: 1.85; color: color-mix(in srgb, var(--color-ink) 90%, transparent); }
+  .ihero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); margin-block-start: var(--space-6); }
+  @media (max-width: 639px) {
+    .ihero__actions { flex-direction: column; align-items: flex-start; }
+    :global(.js) .ihero__content { padding-block-end: calc(100lvh - 100svh + var(--space-8) + 2.5rem); }   /* clear of the WhatsApp button */
+    .ihero__lead { font-size: var(--text-base); line-height: 1.75; }
+  }
+  .ihero__btn { min-height: 54px; padding-inline: var(--space-6); }
+  .ihero__more { color: var(--color-link); font-weight: var(--weight-bold); text-decoration: none; }
+  .ihero__more:hover svg { translate: 0 4px; }
+</style>

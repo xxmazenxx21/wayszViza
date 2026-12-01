@@ -343,3 +343,27 @@ export const lift = {
   compact: false,                            // small / portrait screens: the view holds the upper part of the screen
   poster: '' as LiftPoster,
 };
+
+/**
+ * WaysZ Visa — «الإقامة والاستثمار», «جزر الحياة الجديدة» / "Islands of a New Life"
+ * (docs/residence-investment-creative-treatment.md). Written by the scenes isles-thread · isles-hero · isles-bridges · isles-cta;
+ * read by acts/islands.ts (ONE host for the whole page). Positions are CSS pixels inside the stage host (the sticky screen).
+ */
+export type IslesShot = 'hero' | 'home' | 'invest' | 'coast' | 'bridges' | 'unsure' | 'cta';
+/** dev only (?isles=…): a still for the css tier (scripts/render-isles-still.mjs) */
+export type IslesPoster = '' | 'hero' | 'home' | 'invest' | 'coast' | 'bridges' | 'cta';
+export const isles = {
+  shots: [] as IslesShot[],                  // the [data-shot] sections, in page order
+  shot: 0,                                   // section index + progress inside it (0…shots.length) → camera, islands, objects
+  push: 0,                                   // hero: 0…1 — the text leaves, the camera dives after the key
+  turn: false,                               // hero: the title is up — the key may turn and the clouds part (time-based in the act)
+  reach: 0,                                  // destinations: 0…n — bridges grown so far (fractions = the next one growing)
+  labels: [] as { x: number; y: number }[],  // destinations: where each name's bridge ends (host px, beside the name)
+  labelsId: 0,                               // changes whenever `labels` is measured again
+  dock: { x: 0, y: 0, on: false },           // the call: where the key settles (host px, beside the button)
+  final: 0,                                  // the call: 0…1 — the islands close up, the key comes back
+  pointer: { x: 0, y: 0 },                   // mouse over the page, −1…1 (touch never writes it)
+  side: 1 as 1 | -1,                         // 1 = LTR (text on the left, islands on the right) · −1 = RTL
+  compact: false,                            // small / portrait screens: a vertical archipelago, the subject in the upper part
+  poster: '' as IslesPoster,
+};

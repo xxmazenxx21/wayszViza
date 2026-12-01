@@ -452,6 +452,39 @@ starts from exactly it), `sky-all` (css tier: behind the hero once the title set
 - css tier / no JS: `scripts/render-lift-still.mjs` → `lift-<shot>(-m)`; only the hero still is eager; the others are data-src,
   loaded by lift-thread when their section comes near and the canvas is not painting (never on the full tier); `<noscript>` copies.
 
+### islands — WaysZ Visa «الإقامة والاستثمار» «جزر الحياة الجديدة» (act `islands`, scenes isles-thread · isles-hero · isles-blocks · isles-bridges · isles-cta)
+
+```html
+<div class="isles theme-dark">
+  <div class="isles__stage stage-host" data-scene="isles-thread" aria-hidden="true"></div>   <!-- ONE sticky host -->
+  <div class="isles__body">                                                               <!-- margin-top: -100lvh -->
+    <section data-scene="isles-hero" data-shot="hero">…</section>                         <!-- sticky 200lvh -->
+    <section class="iblock" data-scene="isles-blocks" data-shot="home">…</section>        <!-- 240lvh, screen sticky -->
+    <section class="iblock" data-scene="isles-blocks" data-shot="invest">…</section>      <!-- 240lvh -->
+    <section class="iblock" data-scene="isles-blocks" data-shot="coast">…</section>       <!-- 220lvh -->
+    <section data-scene="isles-bridges" data-shot="bridges"><li data-dest="MT">…</li>…</section>   <!-- a rest per country -->
+    <section data-shot="unsure">…</section>
+    <section data-scene="isles-cta" data-shot="cta">…</section>                           <!-- sticky 220lvh -->
+  </div>
+</div>
+```
+
+- `createIslandsAct(host)` — three floating islands in code (lawn cap + faceted rock in one mesh each, vertex colours), our own
+  light model in every shader (wrapped low sun, Visa-blue rim on vertical faces only, hemisphere, haze). Neighbourhood: houses
+  (ONE instanced mesh, windows / door in the shader, `uLit` thresholds), trees (instanced, growth in the vertex shader), the
+  family's silhouettes (merged). City block: ONE instanced box raised floor by floor in the vertex shader; the network = ONE
+  instanced ribbon (quadratic arcs built in the vertex shader). Coast: villa / pier merged, sea shader, trees. Bridges: the ribbon
+  program in world space, ends unprojected from `isles.labels`. Key (merged, emissive) + halo; the hero veil is a camera-held quad
+  behind the key (depth keeps the key in front). Own render target (depth, 4× MSAA, half float, mipmaps) + one finish pass
+  (tilt-shift band from the mips, bloom, ACES, vignette, grain). RTL: island positions × side, island groups `scale.x = side`.
+- Bridge `isles`: `shots` · `shot` (thread) · `push` · `turn` (hero) · `reach` · `labels` · `labelsId` (destinations) · `dock` ·
+  `final` (call) · `pointer` · `side` · `compact` · `poster` (`?isles=hero|home|invest|coast|bridges|cta`).
+- Phases: hero (turn 1.25 s after the canvas shows + the title is up, clouds part over 2.6 s; scroll forces both) · home (trees
+  0.04–0.5 · windows 0.1–0.6 · door 0.55–0.7 · lean-in 0.42–0.95) · invest (rise 0.05–0.62 · network 0.45–0.86) · coast (villa
+  lights 0.08–0.4) · bridges (bridge k over [k, k + 0.6] of its rest) · unsure (drift 0–60 %) · cta (drift → 100 % by 0.4 · key 0.15–0.6).
+- css tier / no JS: `scripts/render-isles-still.mjs` → `isles-<shot>(-m)`; only the hero still is eager; the others are data-src,
+  loaded by isles-thread when their section comes near and the canvas is not painting (never on the full tier); `<noscript>` copies.
+
 ### destinations (Motion Lab) — sticky cards that stack
 
 Kept for the Motion Lab; Home uses `areas`.
@@ -503,6 +536,7 @@ paths they name live in the WaysZ repo) or add new scenes.
 | 3       | Visa detail template (brief v3 §6: hero · 2b types · 2c destinations · 2d benefits · audience · help · documents · FAQ · call) — 9 categories + 9 services, «خريطة الرحلة» | act `atlas`: the night Earth with the page's countries lit and routes from Egypt (categories: their group's mood · services: the «network» world of §1.6b); the finale horizon with a plane of light · stills `atlas-<slug>(-m)` · `atlas-network(-m)` · `atlas-finale` | `atlas-thread` (one sticky host, hero → audience) · `atlas-hero` (sticky 200lvh) · `atlas-rise` (types staged from depth · benefits icons draw · audience · FAQ · «تابع رحلتك») · `atlas-destinations` (sticky, a rest per country → `atlas.stop`) · `atlas-steps` (numbered route) · `atlas-docs` (checklist ticks + «ملف جاهز» seal) · `atlas-cta` (sticky 230lvh → `takeoff`) — BUILT |
 | 3b      | Our services «خدماتنا» (`/visa-services/our-services/`: hero · «اختر ما يحتاجه ملفك» · the 9 services of §3 · «لست متأكدًا…» · call) — «مكتب المستشار» | act `desk`: a consultant's desk at night (wood, navy leather, brass lamp, paper); the lamp clicks on, the crane glides station to station, each object lifts, transforms, settles; the call: the light narrows on the pad · stills `desk-hero(-on)(-m)` · `desk-svc-<slug>` · `desk-cta(-m)` | `desk-thread` (one sticky host, whole page) · `desk-hero` (sticky 190lvh, the click → `desk.lit`) · `desk-services` (170lvh blocks, sticky cards by opacity) · `desk-cta` (sticky 200lvh → `desk.final`) — BUILT |
 | 3c      | Work visas «تأشيرات العمل» (`/visa-services/work/`: hero · the two visas of the group · the chooser · §7b destinations · «لست متأكدًا…» · call) — «المصعد الزجاجي» | act `lift`: a glass lift rising through an endless atrium at night (offices light up, a letter becomes a permit card, a pause between floors, a corridor of opening doors, skylines behind a curtain wall, the clouds, a rooftop at sunrise) · stills `lift-<shot>(-m)` | `lift-thread` (one sticky host + floor counter) · `lift-hero` (sticky 200lvh, doors → `lift.closed`) · `lift-floors` (230 / 170lvh blocks, held by opacity) · `lift-destinations` (a rest per country → `lift.stop`) · `lift-cta` (sticky 220lvh → `lift.final`) — BUILT |
+| 3d      | Residence & investment «الإقامة والاستثمار» (`/visa-services/residence-investment/`: hero · the three pages of the group · §7b destinations of the investment programs · «لست متأكدًا…» · call) — «جزر الحياة الجديدة» | act `islands`: three floating islands at dusk like architects' models (a key of light turns, the clouds part; a neighbourhood lights up, a city block rises, a coast with a glittering sea; bridges of light to the DOM names; the islands drift together, the key settles beside the button) · stills `isles-<shot>(-m)` | `isles-thread` (one sticky host) · `isles-hero` (sticky 200lvh, the turn → `isles.turn`) · `isles-blocks` (240 / 220lvh blocks, held by opacity) · `isles-bridges` (a rest per country → `isles.reach` + `isles.labels`) · `isles-cta` (sticky 220lvh → `isles.final` + `isles.dock`) — BUILT |
 | 13      | About · intro · vision / mission · values · how we work · WaysZ & WaysZ Visa · numbers & certificates · CTA | — (DOM) | globals (`data-split`, one `data-reveal` per section, `data-draw` on the WaysZ → WaysZ Visa route) · `about-sheets` (the five values settle like paper sheets, once) · `about-stats` (counters count up once) — BUILT |
 | 19.4    | Contact · intro · items · branches · follow us · quick buttons · consultation + tool cards | — (DOM) | globals only (`data-split`, `data-reveal`, `data-magnetic`) — BUILT |
 | 19.5–7  | Privacy · Terms (views/legal/LegalDoc) · 404 | — (DOM) | legal: `data-split` title + one fade · 404: CSS only (the wrong turn draws, the plane bobs) — BUILT |

@@ -1,0 +1,95 @@
+---
+/**
+ * «الإقامة والاستثمار» — «وجهات نعمل عليها» of the investment programs (brief v3 §7b: the JSON's legs in their order, with
+ * their labels — citizenship, then residency). Scene: motion/scenes/isles-bridges.ts. One sticky screen with a rest per
+ * country: from the coast island's pier a bridge of light grows to each name and ends beside it (the scene measures where
+ * each name sits → the act); the name it reaches lights up (colour + weight only). Every name is a link: the consultation
+ * form with the programme and the country prefilled. css tier: the still behind, the names still light up in turn.
+ * No JS: a plain list of links.
+ */
+import Still from './Still.astro';
+import { useTranslations, type Lang } from '../../i18n';
+
+export interface Leg { label: string; countries: { code: string; name: string; href: string }[] }
+interface Props { lang: Lang; legs: Leg[] }
+const { lang, legs } = Astro.props;
+const t = useTranslations(lang);
+const n = legs.reduce((s, l) => s + l.countries.length, 0);
+---
+<section class="ibr" id="destinations" data-scene="isles-bridges" data-shot="bridges" data-waypoint aria-labelledby="ibr-title" style={`--n: ${n}`}>
+  <div class="ibr__sticky">
+    <Still name="isles-bridges" free />
+    <div class="ibr__scrim" aria-hidden="true"></div>
+    <div class="ibr__in container">
+      <div class="ibr__panel">
+        <h2 class="ibr__title" id="ibr-title">{t.visa.destinations}</h2>
+        <p class="ibr__hint" id="ibr-hint">{t.visa.destinationsHint}</p>
+        {legs.map((leg) => (
+          <div class="ibr__leg">
+            <h3 class="ibr__leg-name">{leg.label}</h3>
+            <ul class="ibr__list" role="list">
+              {leg.countries.map((c) => (
+                <li class="ibr__stop" data-dest={c.code}><a href={c.href} aria-describedby="ibr-hint">{c.name}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ibr { position: relative; }
+  .ibr__sticky { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; display: grid; align-items: center; }
+  .ibr__scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 92%, transparent), color-mix(in srgb, var(--color-bg) 50%, transparent) 60%, transparent); }
+  .ibr__in { position: relative; z-index: 2; padding-block: var(--section-y); }
+  .ibr__title { font-size: clamp(2rem, 1.2rem + 3vw, 3.4rem); line-height: 1.25; }
+  .ibr__hint { margin-block-start: var(--space-3); max-width: 40ch; color: var(--color-ink-muted); line-height: 1.75; }
+  .ibr__leg { margin-block-start: var(--space-5); }
+  .ibr__leg-name { font-size: var(--text-base); line-height: 1.4; color: var(--color-ink-muted); transition: color 0.4s var(--ease-out); }
+  .ibr__leg.is-on .ibr__leg-name { color: var(--emblem); }
+  .ibr__list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+  .ibr__stop a {
+    display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-4); border-radius: var(--radius-pill);
+    color: color-mix(in srgb, var(--color-ink) 84%, transparent); text-decoration: none; font-size: var(--text-sm);
+    background: color-mix(in srgb, var(--color-bg) 70%, transparent); border: 1px solid var(--color-border);
+    transition: color 0.35s var(--ease-out), border-color 0.35s var(--ease-out), background-color 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+  }
+  .ibr__stop a:hover, .ibr__stop a:focus-visible { border-color: color-mix(in srgb, var(--color-accent) 60%, transparent); color: var(--color-ink); }
+  .ibr__stop.is-reached a { color: var(--color-ink); border-color: color-mix(in srgb, var(--emblem) 40%, transparent); }
+  .ibr__stop.is-on a {
+    color: var(--color-ink); font-weight: var(--weight-bold);
+    border-color: color-mix(in srgb, var(--emblem) 75%, transparent); background: color-mix(in srgb, var(--emblem) 18%, var(--color-bg));
+    box-shadow: 0 0 24px -6px color-mix(in srgb, var(--emblem) 70%, transparent);
+  }
+
+  /* with JS: one sticky screen, a rest per country */
+  :global(.js) .ibr { height: calc(100vh + (var(--n) + 0.8) * 20vh); height: calc(100lvh + (var(--n) + 0.8) * 20lvh); }
+  :global(.js) .ibr__sticky { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+  :global(.js) .ibr__in { padding-block: calc(76px + var(--space-4)) var(--space-5); }
+  @media (min-width: 1024px) {
+    .ibr__panel { max-width: 26rem; }
+    .ibr__scrim { background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 88%, transparent), color-mix(in srgb, var(--color-bg) 50%, transparent) 34%, transparent 56%); }
+    :global([dir='rtl']) .ibr__scrim { background: linear-gradient(to left, color-mix(in srgb, var(--color-bg) 88%, transparent), color-mix(in srgb, var(--color-bg) 50%, transparent) 34%, transparent 56%); }
+    /* one name per line: each bridge ends beside its own name */
+    :global(.js) .ibr__list { flex-direction: column; align-items: flex-start; gap: 0.3rem; margin-block-start: var(--space-2); }
+    :global(.js) .ibr__stop a { min-height: 34px; }
+    :global(.js) .ibr__leg { margin-block-start: var(--space-4); }
+    :global(.js) .ibr__title { font-size: clamp(1.8rem, 1rem + 2vw, 2.8rem); }
+  }
+  @media (min-width: 1024px) and (max-height: 820px) {
+    :global(.js) .ibr__hint { display: none; }
+    :global(.js) .ibr__list { gap: 0.15rem; }
+    :global(.js) .ibr__stop a { min-height: 30px; font-size: var(--text-xs); }
+  }
+  @media (max-width: 1023px) {
+    :global(.js) .ibr__sticky { align-items: end; }
+    :global(.js) .ibr__in { padding-block-end: calc(var(--space-4) + 4.5rem); }
+    :global(.js) .ibr__hint { display: none; }
+    :global(.js) .ibr__title { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); }
+    :global(.js) .ibr__leg { margin-block-start: var(--space-3); }
+    :global(.js) .ibr__list { gap: 0.35rem; margin-block-start: var(--space-2); }
+    :global(.js) .ibr__stop a { min-height: 36px; padding-inline: var(--space-3); font-size: var(--text-xs); }
+  }
+</style>
