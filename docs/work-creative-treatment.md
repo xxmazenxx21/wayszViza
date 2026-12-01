@@ -17,7 +17,8 @@ cities of the world glow behind a wall of glass. At the top it climbs through th
 at sunrise, and the call is waiting there.
 
 Calm, premium, cinematic; nothing cartoonish. Every word is DOM: the 3D carries no text (the letter and the card carry
-only abstract lines, the skylines are our own silhouettes — no landmark, no flag, no seal, no real document design).
+only abstract lines — no flag, no seal, no real document design). The destinations show real city photos behind the
+glass (one per country, Pexels, credited in docs/media-credits.md: landmarks yes, readable brand / bank signs blurred).
 
 ## Rules this page keeps
 
@@ -54,7 +55,7 @@ scrubbed ScrollTrigger.
 | 2 | Work visa floor: EN name (AR page), «تأشيرة العمل», the short line, «تناسب:», «أنواع شائعة» chips, «التفاصيل» | card CSS-sticky on the text side, fades in / holds / out (opacity) | the car rises two floors; around the shaft the offices light up bay by bay (a wave from the car's floor); a job offer letter floats in inside the car, a stroke of light signs it, it folds in three and becomes a generic work-permit card that turns to the light; five small glass skill tokens (gear · chart · globe · check · briefcase — drawn, no words) orbit it | `lift-floors` (block 230lvh) | `lift-work(-m).webp` |
 | 3 | The chooser: «أي المسارين يناسبك؟», the FAQ line, two glass answers «عندك عرض عمل؟ → تأشيرة العمل» · «لسه؟ → تأشيرة البحث عن عمل» | answers rise onto the glass, `.is-active` for pointer events | the car slows and pauses between floors: a slab edge with its light line across the middle of the view; the car light dims; two soft glows bloom on the front glass behind the answers | `lift-floors` (block 170lvh, same hold) | `lift-choose(-m).webp` |
 | 4 | Job seeker floor: name, short line, «تناسب:», «التفاصيل» | same card | the car stops at a floor and turns to its doors; they open onto a long gallery corridor; its doors open one after another, near to far, each onto a different city glow (the emblem colours) that spills across the floor; a brass compass floats up inside the car, its needle swings and settles on the last door, which opens widest | `lift-floors` (block 230lvh) | `lift-seeker(-m).webp` |
-| 5 | Destinations: «وجهات نعمل عليها» + hint; two legs labelled with the visa names (11 + 6 countries), each a link; the big current name (aria-hidden) | sticky panel on the text side; `.is-on` = the current country (colour + weight only) | the doors close, the car rises fast above the offices; the far side of the atrium becomes a wall of glass and the city lies behind it: three layers of skyline silhouettes (our own, procedural) that sink as you rise; each country brings its own skyline (height, density, rhythm, a glow in an emblem colour) with a sweep of light across the glass | `lift-destinations` (sticky, a rest per country → `lift.stop`) | `lift-dest(-m).webp` |
+| 5 | Destinations: «وجهات نعمل عليها» + hint; two legs labelled with the visa names (11 + 6 countries), each a link; the big current name (aria-hidden) | sticky panel on the text side; `.is-on` = the current country (colour + weight only) | the doors close, the car rises fast above the offices; the far side of the atrium becomes a wall of glass and a real city lies behind it: one photo per country (a well-known skyline at dusk / blue hour / night — Toronto, Sydney, New York, London, Auckland, Frankfurt, Vienna, Stockholm, Paris, Ghent, Kuala Lumpur, Lisbon, Rotterdam) on a backdrop behind the curtain wall; when a country lights up (scroll, or hover / focus on its name → `lift.view`) the view crossfades to its city (~0.8 s); the backdrop sinks a little as you rise and shifts with the desktop pointer; frame, mullions and glass reflections stay in 3D in front | `lift-destinations` (sticky, a rest per country → `lift.stop`) | the same photos as plain images crossfading behind the list (`lift-city-<cc>(-m).webp`, loaded one or two countries ahead); no JS: the first city |
 | 6 | «لست متأكدًا من نوع تأشيرتك؟» → /assessment/ | glass card with the compass | the car rises past the last floor; the camera lifts its eyes; mist gathers on the glass (the car enters the clouds) | `lift-thread` (shot `unsure`) | plain card on the night navy |
 | 7 | The call: title, text, «اطلب استشارة» (magnetic) | centred, radial scrim | the mist clears: the rooftop above the clouds at sunrise; the car arrives, the doors slide open onto the deck and the sea of clouds, the sun lifts over the horizon and its warm light floods the car | `lift-cta` (sticky 220lvh → `lift.final`) | `lift-cta(-m).webp` |
 | — | Footer | | | `footer-landing` | |
@@ -80,7 +81,10 @@ scroll position (except small idle drifts and the needle's spring), so it all re
   merged, twelve door leaves instanced, glows and floor spills instanced); the letter / card (one subdivided sheet,
   folds and morph in the vertex shader, lines, signature and card face in the fragment shader); skill tokens
   (instanced, SDF icons); the compass (brass ring, dial, needle); the sky (one dome: night with the city's glow under a
-  cloud deck, or the sea of clouds and the sun from above); the skylines (three cylinder layers merged into one mesh);
+  cloud deck, or the sea of clouds and the sun from above); the city photos (ONE screen quad drawn right after the sky,
+  two textures crossfading, cover-fit + parallax, the inverse of the finish pass's ACES so the photos keep their colours;
+  fetched when the visitor nears the destinations, current stop −1…+2 kept, decoded with createImageBitmap, uploaded in
+  idle time; the procedural skylines — three cylinder layers in one mesh — stand in until the first photo is ready);
   dust (points that stream down as you rise).
 - Glass is faked cheaply: fresnel × a procedural reflection of the atrium (warm floor bands, the ceiling ring, the
   blue night) + polished edges; additive over the world, no transmission pass. Steel and stone: MeshStandardMaterial
@@ -100,6 +104,7 @@ scroll position (except small idle drifts and the needle's spring), so it all re
 | draw calls per frame | ≤ 60 | 14–26 (counted on the WebGL context per frame across the page, finish pass included; the corridor floor is the peak) |
 | act chunk (lift.ts + shaders, gzip, three excluded) | ≤ 60 KB | 17.8 KB (lift-thread 1.5 KB, the other scenes ≤ 0.8 KB each) |
 | textures · models · HDRI | ≤ 2048², model ≤ 300 KB CC0, HDRI ≤ 1k | none downloaded: one 256² noise texture made in code; geometry and two PMREM environments in code |
+| city photos (destinations) | desktop ≤ 250 KB · phone ≤ 120 KB each; never all at once; full scroll ≤ +4 MB desktop / +2 MB mobile | 13 × 2400×1350 (146–246 KB) + 13 × 864×1536 (63–120 KB); qa-weight full scroll +2.90 MB desktop / +1.35 MB mobile (fetch), initial load unchanged |
 | stills | only the hero still in the initial load | hero 54 KB wide / 26 KB phone; the other ten (10–76 KB) load only on the css tier / no JS — never on the full tier (qa-weight: no image after the hero) |
 | initial page weight | ≤ 1.2 MB desktop and mobile | 324 KB desktop · 296 KB mobile; 493 / 466 KB after a full scroll (three.js + the act) |
 | Lighthouse mobile | Perf ≥ 90 · A11y ≥ 95 · SEO ≥ 95 · LCP ≤ 2.5 s | AR 92 · 100 · 100, LCP 1.1 s, TBT 330 ms · EN 97 · 100 · 100, LCP 1.0 s, TBT 210 ms · CLS 0 |

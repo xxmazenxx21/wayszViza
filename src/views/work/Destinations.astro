@@ -2,22 +2,40 @@
 /**
  * «تأشيرات العمل» — «وجهات نعمل عليها» (brief v3 §7b: the work visa's eleven, then the job seeker visa's six), labelled with
  * the visa names. Scene: motion/scenes/lift-destinations.ts. One sticky screen with a rest per country: the car rises and
- * each country's skyline wipes in behind the glass; its name lights up here (the big name above the list repeats it for the
- * eye only — aria-hidden). Every name is a link: the consultation form with the visa and the country prefilled.
- * css tier: the still behind, the names still light up in turn. No JS: a plain list of links.
+ * behind the glass the view crossfades to a real photo of that country's city (LIFT_PHOTOS in bridge.ts); its name lights
+ * up here (the big name above the list repeats it for the eye only — aria-hidden). Hover / focus on a name brings its city
+ * too. Every name is a link: the consultation form with the visa and the country prefilled.
+ * css tier (or before the canvas paints): the same photos as plain images behind the list, crossfading with the names —
+ * data-photo images, loaded by the scene one or two countries ahead. No JS: the first city behind a plain list of links.
  */
-import Still from './Still.astro';
 import { useTranslations, type Lang } from '../../i18n';
+import { liftPhoto } from '../../motion/stage/bridge';
 
 export interface Leg { label: string; countries: { code: string; name: string; href: string }[] }
 interface Props { lang: Lang; legs: Leg[] }
 const { lang, legs } = Astro.props;
 const t = useTranslations(lang);
 const all = legs.flatMap((l) => l.countries);
+const photos = [...new Set(all.map((c) => c.code))].filter((code) => liftPhoto(code, false));
 ---
 <section class="ldest" id="destinations" data-scene="lift-destinations" data-shot="dest" data-waypoint aria-labelledby="ldest-title" style={`--n: ${all.length}`}>
   <div class="ldest__sticky">
-    <Still name="lift-dest" free />
+    <div class="lift-still ldest__photos" aria-hidden="true">
+      {photos.map((code) => (
+        <picture class="ldest__photo" data-photo-city={code}>
+          <source media="(max-width: 1023px)" data-photo-srcset={liftPhoto(code, true)} width="864" height="1536" />
+          <img data-photo={liftPhoto(code, false)} alt="" width="2400" height="1350" decoding="async" />
+        </picture>
+      ))}
+      {photos[0] && (
+        <noscript>
+          <picture>
+            <source media="(max-width: 1023px)" srcset={liftPhoto(photos[0], true)} width="864" height="1536" />
+            <img src={liftPhoto(photos[0], false)} alt="" width="2400" height="1350" loading="lazy" decoding="async" />
+          </picture>
+        </noscript>
+      )}
+    </div>
     <div class="ldest__scrim" aria-hidden="true"></div>
     <div class="ldest__in container">
       <div class="ldest__panel">
@@ -42,6 +60,9 @@ const all = legs.flatMap((l) => l.countries);
 <style>
   .ldest { position: relative; }
   .ldest__sticky { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; display: grid; align-items: center; }
+  .ldest__photo { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s var(--ease-out); }
+  .ldest__photo.is-on { opacity: 1; }
+  .ldest__photos img { object-position: 50% 50%; }
   .ldest__scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 92%, transparent), color-mix(in srgb, var(--color-bg) 50%, transparent) 60%, transparent); }
   .ldest__in { position: relative; z-index: 2; padding-block: var(--section-y); }
   .ldest__title { font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem); line-height: 1.25; }

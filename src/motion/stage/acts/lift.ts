@@ -5,8 +5,9 @@
  * Visa blue as the night's rim light. The camera rides inside the car. On the way: the work-visa floor (a job offer letter
  * signs itself with a stroke of light and folds into a generic work-permit card; skill tokens orbit it), a pause between
  * floors (the chooser), the job-seeker floor (the doors open on a gallery corridor whose doors open one after another,
- * each on a city glow; a compass chooses), the city skylines behind a wall of glass (the destinations), the climb into
- * the clouds, and the rooftop at sunrise (the call).
+ * each on a city glow; a compass chooses), the real cities behind a wall of glass (the destinations: one photo per
+ * country on a backdrop behind the curtain wall, crossfading as the names light up), the climb into the clouds, and the
+ * rooftop at sunrise (the call).
  *
  * ONE host for the whole page (`.lift__stage`, CSS sticky). The scenes write bridge.lift; this act only draws. The car's
  * height comes from liftFloor() in bridge.ts — the same function the DOM floor counter reads.
@@ -14,7 +15,10 @@
  * `scene` is ONE finish pass (ACES, bloom from the mips, the mist of the clouds, vignette, grain).
  * Lights never change in number (nothing recompiles): the car's ceiling light (point), the night rim / the sun
  * (directional), a hemisphere fill. Steel and stone reflect an environment built in code (PMREM, two rooms: the night
- * atrium and the dawn above the clouds — swapped under the mist). No textures downloaded, no shadow maps.
+ * atrium and the dawn above the clouds — swapped under the mist). No shadow maps. The only downloads are the city photos
+ * (LIFT_PHOTOS in bridge.ts): fetched when the visitor nears the destinations, one or two countries ahead, decoded off the
+ * main thread (createImageBitmap) and uploaded in idle time, a few at a time (the far ones are released). Until the
+ * first one is ready the procedural skylines stand in.
  * BUDGET ≤ 60 draw calls (≈ 30 in view); every program, texture and buffer reaches the GPU in `prepare`.
  * RTL: the whole world is mirrored (root.scale.x = side): the doors open on the reading side, the camera turns with it.
  */
@@ -23,12 +27,13 @@ import {
   DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HalfFloatType, HemisphereLight, InstancedBufferAttribute,
   InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D,
   OrthographicCamera, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Points, RepeatWrapping,
-  RGBAFormat, Scene, ShaderMaterial, SphereGeometry, TorusGeometry, UnsignedByteType, Vector2, Vector3, WebGLRenderTarget,
+  RGBAFormat, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, Texture as Tex, TorusGeometry, UnsignedByteType, Vector2,
+  Vector3, WebGLRenderTarget,
   type Material, type Texture, type WebGLRenderer,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Act } from '../stage';
-import { lift, LIFT, liftFloor, type LiftShot } from '../bridge';
+import { lift, LIFT, liftFloor, liftPhoto, type LiftShot } from '../bridge';
 import * as G from '../shaders/lift.glsl';
 import { token } from './util';
 
@@ -489,6 +494,23 @@ export function createLiftAct(host: HTMLElement): Act {
   const city = mesh(merge(cityParts), cityMat);
   city.frustumCulled = false;
 
+  // the real city behind the glass: ONE screen quad in the world (not mirrored: photos never flip), drawn right after the sky
+  const blank = own(new DataTexture(new Uint8Array([8, 14, 30, 255]), 1, 1, RGBAFormat, UnsignedByteType));
+  blank.needsUpdate = true;
+  const photoMat = own(new ShaderMaterial({
+    vertexShader: G.photoVertex, fragmentShader: G.photoFragment, depthTest: false, depthWrite: false,
+    uniforms: {
+      tA: { value: blank as Texture }, tB: { value: blank as Texture }, uAspA: { value: 16 / 9 }, uAspB: { value: 16 / 9 },
+      uPanA: { value: new Vector2() }, uPanB: { value: new Vector2() }, uView: { value: 16 / 9 }, uZoom: { value: 1.1 },
+      uMix: { value: 0 }, uAmt: { value: 0 }, uLift: { value: 0 }, uNavy: U.uNavy,
+    },
+  }));
+  const photo = new Mesh(own(new PlaneGeometry(2, 2)), photoMat);
+  photo.renderOrder = -9;
+  photo.frustumCulled = false;
+  photo.visible = false;
+  world.add(photo);
+
   const DUST = 700, SPAN = 18;
   const dustPos = new Float32Array(DUST * 3), dustSeed = new Float32Array(DUST);
   for (let i = 0; i < DUST; i++) {
@@ -575,6 +597,54 @@ export function createLiftAct(host: HTMLElement): Act {
   const pointer = { x: 0, y: 0 };
   const lastDoor = new Float32Array(ND).fill(-1);
   let lastCity = -2, lastMix = -1;
+
+  // ---------- the city photos: fetched one or two countries ahead, decoded off the main thread, uploaded in idle time ----------
+  interface Photo { tex: Tex | null; asp: number; state: 'wait' | 'loading' | 'ready' | 'failed' }
+  const photos = new Map<string, Photo>();                    // by url (the portrait crop on tall views)
+  const queue: string[] = [];
+  let gpu: WebGLRenderer | null = null, inFlight = 0, gone = false, wantKey = '';
+  let showA: Photo | null = null, showB: Photo | null = null, stopA = 0, stopB = 0, fade = 0, appear = 0;
+  const whenIdle = (fn: () => void) => { if ('requestIdleCallback' in window) requestIdleCallback(fn, { timeout: 2000 }); else setTimeout(fn, 50); };
+  const pump = () => {
+    while (inFlight < 2 && queue.length) {
+      const url = queue.shift()!, p = photos.get(url);
+      if (!p || p.state !== 'wait') continue;
+      p.state = 'loading';
+      inFlight++;
+      fetch(url)
+        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
+        .then((b) => createImageBitmap(b))                  // decoded off the main thread
+        .then((bmp) => new Promise<void>((done) => whenIdle(() => {
+          if (gone || photos.get(url) !== p) { bmp.close(); done(); return; }
+          const tex = new Tex(bmp);
+          tex.colorSpace = SRGBColorSpace;
+          tex.flipY = false;                                  // ImageBitmap: the shader reads the rows top-down
+          tex.minFilter = LinearMipmapLinearFilter; tex.magFilter = LinearFilter; tex.generateMipmaps = true;
+          tex.needsUpdate = true;
+          gpu?.initTexture(tex);                               // the upload happens here, in idle time — never mid-frame
+          p.tex = tex; p.asp = bmp.width / bmp.height; p.state = 'ready';
+          done();
+        })))
+        .catch(() => { p.state = 'failed'; })
+        .finally(() => { inFlight--; pump(); });
+    }
+  };
+  const release = (p: Photo) => { if (p.tex) { (p.tex.image as ImageBitmap).close?.(); p.tex.dispose(); p.tex = null; } };
+  /** keep the photos of stops k−1…k+2 (and the one in view): request the missing ones, release the far ones */
+  const want = (k: number, n: number) => {
+    const urls = [k, k + 1, k + 2, k - 1].map((i) => liftPhoto(lift.cities[clamp(i, 0, n - 1)] ?? '', tall)).filter(Boolean);
+    const key = urls.join();
+    if (key === wantKey) return;
+    wantKey = key;
+    urls.forEach((url) => { if (!photos.has(url)) { photos.set(url, { tex: null, asp: 16 / 9, state: 'wait' }); queue.push(url); } });
+    photos.forEach((p, url) => {
+      if (urls.includes(url) || p === showA || p === showB || p.state === 'loading') return;
+      release(p);
+      photos.delete(url);
+    });
+    queue.sort((a, b) => urls.indexOf(a) - urls.indexOf(b));
+    pump();
+  };
   const nightMist = deep.clone().multiplyScalar(0.7).add(accent.clone().multiplyScalar(0.06));
   const dawnMist = rose.clone().multiplyScalar(0.3).add(amber.clone().multiplyScalar(0.32));
   const sunL = new Vector3();
@@ -651,7 +721,7 @@ export function createLiftAct(host: HTMLElement): Act {
       renderer.initRenderTarget(target);
 
       // compile with a target bound (the programs then match the real draw: linear output, no tone mapping) …
-      const everything = [corridor, roof, sheet, tokens, compass, aura, city, dust];
+      const everything = [corridor, roof, sheet, tokens, compass, aura, city, dust, photo];
       everything.forEach((o) => { o.visible = true; });
       const before = renderer.getRenderTarget();
       renderer.setRenderTarget(target);
@@ -668,6 +738,9 @@ export function createLiftAct(host: HTMLElement): Act {
       warm.dispose();
       culled.forEach((o) => { o.frustumCulled = true; });
       roof.visible = false;
+      photo.visible = false;
+      gpu = renderer;
+      renderer.initTexture(blank);
       ready = true;
     },
 
@@ -817,8 +890,39 @@ export function createLiftAct(host: HTMLElement): Act {
       auraMat.uniforms.uAmt.value = auraAmt;
       aura.visible = auraAmt > 0.001;
 
-      // the skylines behind the curtain wall (one character per destination, the next wipes in)
-      city.visible = floorNow > GLASS - 2 && !atRoof;
+      // the real city behind the curtain wall: the lit country's photo, crossfading (~0.8 s) when another one lights up
+      const behind = floorNow > GLASS - 2 && !atRoof;
+      const nearDest = name === 'dest' || name === 'unsure' || (name === 'seeker' && f > 0.3);
+      if (ready && !still && nearDest) {
+        const k = clamp(Math.round(name === 'dest' && lift.view >= 0 ? lift.view : stop), 0, n - 1);
+        want(k, n);
+        const p = photos.get(liftPhoto(lift.cities[k] ?? '', tall));
+        if (p && p.state === 'ready' && p !== showA && p !== showB) {
+          if (!showA) { showA = p; stopA = k; }
+          else if (!showB) { showB = p; stopB = k; fade = 0; }
+        } else if (p === showA && !showB) stopA = k;
+      }
+      if (showB) {
+        fade = Math.min(fade + dt / 0.8, 1);
+        if (fade >= 1) { showA = showB; stopA = stopB; showB = null; fade = 0; }
+      }
+      photo.visible = behind && !!showA?.tex && !still;
+      if (photo.visible && showA?.tex) {
+        appear = Math.min(appear + dt / 0.8, 1);
+        const pu = photoMat.uniforms;
+        pu.tA.value = showA.tex; pu.uAspA.value = showA.asp;
+        pu.tB.value = showB?.tex ?? showA.tex; pu.uAspB.value = showB?.asp ?? showA.asp;
+        pu.uMix.value = showB ? smooth(fade) : 0;
+        pu.uAmt.value = appear * ramp(floorNow, GLASS - 2, GLASS + 0.4);
+        pu.uView.value = aspect;
+        pu.uZoom.value = tall ? 1.18 : 1.1;
+        pu.uLift.value = tall ? 0.06 : 0;
+        // parallax: a backdrop far behind the glass — it sinks a little as the car rises, and shifts with the head (pointer)
+        const px = pointer.x * side * 0.008, py = pointer.y * 0.005;
+        (pu.uPanA.value as Vector2).set(px, py + clamp(stop - stopA, -1, 1) * 0.02);
+        (pu.uPanB.value as Vector2).set(px, py + clamp(stop - stopB, -1, 1) * 0.02);
+      }
+      city.visible = behind && !photo.visible;
       if (city.visible) {
         const a = Math.floor(stop), b = Math.min(a + 1, n - 1), mx = stop - a;
         if (a !== lastCity) {
@@ -891,6 +995,9 @@ export function createLiftAct(host: HTMLElement): Act {
     },
 
     dispose() {
+      gone = true;
+      photos.forEach(release);
+      photos.clear();
       keep.forEach((d) => d.dispose());
       world.environment = null;
     },

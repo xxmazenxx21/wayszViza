@@ -330,13 +330,23 @@ export function liftFloor(shots: readonly LiftShot[], shot: number, stop = 0, n 
     default: return lerp(LIFT.roof - 0.45, LIFT.roof, ramp01(f, 0, 0.32));             // the call: arrives at the roof
   }
 }
+/**
+ * The real city behind the glass of the destinations (docs/media-credits.md): one photo per country, desktop 2400×1350
+ * and a portrait phone crop 864×1536 (`-m`). The act draws them on its backdrop; the css tier / no JS shows the same files.
+ */
+export const LIFT_PHOTOS: Record<string, string> = {
+  CA: 'Toronto', AU: 'Sydney', US: 'New York', GB: 'London', NZ: 'Auckland', DE: 'Frankfurt', AT: 'Vienna', SE: 'Stockholm',
+  FR: 'Paris', BE: 'Ghent', MY: 'Kuala Lumpur', PT: 'Lisbon', NL: 'Rotterdam',
+};
+export const liftPhoto = (code: string, small: boolean) => LIFT_PHOTOS[code] ? `/media/img/lift-city-${code.toLowerCase()}${small ? '-m' : ''}.webp` : '';
 export const lift = {
   shots: [] as LiftShot[],                   // the [data-shot] sections, in page order
   shot: 0,                                   // section index + progress inside it (0…shots.length) → car, camera, objects
   push: 0,                                   // hero: 0…1 — the text leaves, the ascent starts
   closed: false,                             // hero: the doors have slid shut (once the title is up)
   stop: 0,                                   // destinations: position along the list (0…n−1, fractions = moving)
-  cities: [] as string[],                    // destinations: ISO code of each stop, in page order (seeds the skylines)
+  cities: [] as string[],                    // destinations: ISO code of each stop, in page order (picks the city photo)
+  view: -1,                                  // destinations: the stop under the pointer / keyboard focus (−1 = none: the scroll's stop)
   final: 0,                                  // the call: 0…1 — the mist clears, the doors open on the sunrise
   pointer: { x: 0, y: 0 },                   // mouse over the page, −1…1 (touch never writes it)
   side: 1 as 1 | -1,                         // 1 = LTR (doors on the right, text on the left) · −1 = RTL (mirrored world)
@@ -366,4 +376,27 @@ export const isles = {
   side: 1 as 1 | -1,                         // 1 = LTR (text on the left, islands on the right) · −1 = RTL
   compact: false,                            // small / portrait screens: a vertical archipelago, the subject in the upper part
   poster: '' as IslesPoster,
+};
+
+/**
+ * WaysZ Visa — «تأشيرات الزيارة», «كرات الذكريات» / "Globes of Memories" (docs/visit-creative-treatment.md).
+ * Written by the scenes globes-thread · globes-hero · globes-world · globes-cta; read by acts/globes.ts (ONE host for the whole
+ * page). Worlds (GLOBE_WORLDS): 0 tourist · 1 family · 2 business — the globes on the shelf, in page order.
+ */
+export const GLOBE_WORLDS = ['tourist', 'family', 'business'] as const;
+export type GlobesShot = 'hero' | (typeof GLOBE_WORLDS)[number] | 'unsure' | 'cta';
+/** dev only (?globes=…): a still for the css tier (scripts/render-globes-still.mjs) */
+export type GlobesPoster = '' | 'hero' | (typeof GLOBE_WORLDS)[number] | 'cta';
+export const globes = {
+  shots: [] as GlobesShot[],                 // the [data-shot] sections, in page order
+  shot: 0,                                   // section index + progress inside it (0…shots.length) → camera, globes, worlds
+  push: 0,                                   // hero: 0…1 — the text leaves, the camera leans toward the first globe
+  wake: false,                               // hero: the title is up — the globes tremble, a glint runs over the glass (time-based)
+  lit: [0, 0, 0],                            // per world: destination names lit so far (fractions = the next one lighting)
+  count: [0, 0, 0],                          // per world: how many names it has (the act places that many lanterns)
+  final: 0,                                  // the call: 0…1 — the camera settles on the shelf, the globes glow together
+  pointer: { x: 0, y: 0 },                   // mouse over the page, −1…1 (moves the key spotlight; touch never writes it)
+  side: 1 as 1 | -1,                         // 1 = LTR (text on the left, globes on the right) · −1 = RTL (mirrored world)
+  compact: false,                            // small / portrait screens: steeper view, the subject in the upper part
+  poster: '' as GlobesPoster,
 };

@@ -1,0 +1,33 @@
+---
+/**
+ * «كرات الذكريات» — one section's still of the globes (our own render, scripts/render-globes-still.mjs): what the section
+ * shows on the css tier (no WebGL) and without JS. `eager` = the hero (the LCP-safe first paint, full screen). The others
+ * are data-src images: globes-thread loads one only when its section comes near AND the canvas is not painting (css tier,
+ * or before the stage starts) — on the full tier they are never downloaded. No JS: the <noscript> copy (native lazy).
+ * Wide stills are panoramas with the subject in the middle; `free` puts it on the free side (they never mirror).
+ */
+interface Props { name: string; eager?: boolean; free?: boolean }
+const { name, eager = false, free = false } = Astro.props;
+const wide = `/media/img/${name}.webp`, tall = `/media/img/${name}-m.webp`;
+---
+<div class:list={['globes-still', { 'globes-still--free': free }]} aria-hidden="true">
+  {eager ? (
+    <picture>
+      <source media="(max-width: 1023px)" srcset={tall} width="780" height="1688" />
+      <img src={wide} alt="" width="2400" height="1000" decoding="async" fetchpriority="high" />
+    </picture>
+  ) : (
+    <Fragment>
+      <picture>
+        <source media="(max-width: 1023px)" data-srcset={tall} width="780" height="1688" />
+        <img data-src={wide} alt="" width="2400" height="1000" decoding="async" />
+      </picture>
+      <noscript>
+        <picture>
+          <source media="(max-width: 1023px)" srcset={tall} width="780" height="1688" />
+          <img src={wide} alt="" width="2400" height="1000" loading="lazy" decoding="async" />
+        </picture>
+      </noscript>
+    </Fragment>
+  )}
+</div>

@@ -1,0 +1,124 @@
+---
+/**
+ * «تأشيرات الزيارة» / Visit visas — /visa-services/visit/ (+ /en/), the header panel «خدمات التأشيرات» → «تأشيرات الزيارة».
+ * «كرات الذكريات» / "Globes of Memories" (docs/visit-creative-treatment.md): three glass globes on a velvet shelf, each holding a
+ * tiny world, real-time 3D (stage act `globes`) behind the whole page — ONE stage host that CSS keeps on screen (sticky); the
+ * sections scroll over it and fly the camera (scene globes-thread): hero (the shelf) → into globe 1, an old town at golden
+ * hour (tourist) → into globe 2, a winter house where two people meet (family) → into globe 3, a conference hall (business) →
+ * «لست متأكدًا…» (back on the shelf) → the call (the globes glow together).
+ * Content from src/content/visas/ (group `visit`, in its order): names, the §7 short line + «تناسب:», the types, the §7b
+ * destinations — the JSON list filtered to the countries the brief names (PICK below). Country names: src/lib/countries.ts.
+ * css tier / no JS: our stills (scripts/render-globes-still.mjs) behind the same content. SEO: as before.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from './visit/Hero.astro';
+import World, { type WorldCard } from './visit/World.astro';
+import Unsure from './visit/Unsure.astro';
+import Cta from './visit/Cta.astro';
+import { site } from '../lib/site';
+import { countries } from '../lib/countries';
+import { hubMembers } from '../data/hubs';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const COPY = {
+  ar: {
+    intro: 'كل رحلة تبدأ بذكرى تنتظرك: مدينة قديمة عند الغروب، أو باب بيت يفتحه لك من تحب، أو منصة مؤتمر تنتظر حضورك. سواء كانت زيارتك للسياحة أو للعائلة أو للأعمال، نوضح لك متطلبات تأشيرتها بدقة، ونرتب معك ملفًا قويًا يعكس غرض رحلتك ويقنع جهة التقديم، لتسافر مطمئنًا.',
+    description: 'تأشيرات السياحة والزيارة العائلية والأعمال والمؤتمرات مع WaysZ Visa: نوضح لك المتطلبات ونجهز ملفك خطوة بخطوة.',
+    more: 'اختر التأشيرة الأقرب لغرض زيارتك',
+    ctaTitle: 'خطط لزيارتك بثقة',
+    ctaText: 'أخبرنا بوجهتك وموعد سفرك، ونرشدك إلى التأشيرة المناسبة والمستندات التي تحتاجها.',
+    unsure: { title: 'لست متأكدًا من نوع تأشيرتك؟', text: 'أجب عن أسئلة قصيرة في أقل من دقيقة، ونرشح لك نوع التأشيرة الأقرب لحالتك.' },
+  },
+  en: {
+    intro: 'Every journey begins with a memory waiting for you: an old town at sunset, a door opened by someone you love, a conference stage waiting for you. Whether you travel for tourism, family or business, we explain your visa’s requirements precisely and build a strong file with you that reflects the purpose of your trip and convinces the authority — so you can travel with peace of mind.',
+    description: 'Tourist, family and business & conference visas with WaysZ Visa: we explain the requirements and prepare your file step by step.',
+    more: 'Choose the visa closest to the purpose of your visit',
+    ctaTitle: 'Plan your visit with confidence',
+    ctaText: 'Tell us your destination and travel date, and we’ll guide you to the right visa and the documents it needs.',
+    unsure: { title: 'Not sure which visa you need?', text: 'Answer a few short questions in under a minute and we’ll suggest the visa type closest to your situation.' },
+  },
+}[lang];
+
+/**
+ * Destinations on this hub (brief v3 §7b): the brief names "Schengen countries (Germany, France, Spain, Italy, Portugal,
+ * Switzerland…)" for the tourist and business visas; the JSON expands that to 16 for the visa pages. Here: the countries the
+ * brief names, picked from the JSON list by ISO code (its order kept). No entry = the JSON's full list.
+ */
+const PICK: Record<string, string[]> = {
+  'tourist-visa': ['DE', 'FR', 'ES', 'IT', 'PT', 'CH', 'GB', 'US', 'CA'],
+  'business-visa': ['DE', 'FR', 'ES', 'IT', 'GB', 'US', 'CA'],
+};
+
+// the three pages of the group (brief v3 §2), in their order — the act's worlds are built for exactly these three
+const members = await hubMembers('visit');
+if (members.map((e) => e.id).join() !== 'tourist-visa,family-visa,business-visa') {
+  throw new Error('[visit] the visit group in src/content/visas/ is no longer these three pages — update views/VisitHubPage.astro and the act `globes`');
+}
+const title = t.nav.tiles.visit;
+const consult = localizePath('/consultation/', lang);
+const card = (e: (typeof members)[number]): WorldCard => {
+  const v = e.data[lang];
+  const all = (v.destinations ?? []).flatMap((l) => l.countries);
+  const pick = PICK[e.id];
+  const missing = pick?.filter((c) => !all.includes(c)) ?? [];
+  if (missing.length) throw new Error(`[visit] ${e.id}: ${missing.join(', ')} not in its JSON destinations`);
+  const codes = pick ? all.filter((c) => pick.includes(c)) : all;
+  return {
+    id: e.id, href: localizePath(`/visa-services/${e.id}/`, lang), name: v.name, en: e.data.en.name,
+    text: v.summary?.text ?? v.description, fit: v.summary?.fit, types: (v.types ?? []).map((x) => x.text),
+    countries: countries(codes, lang).map((c) => ({ ...c, href: `${consult}?type=${e.id}&destination=${c.code}` })),
+  };
+};
+const shots = ['tourist', 'family', 'business'] as const;
+---
+<BaseLayout lang={lang} title={`${title} | ${site.name}`} description={COPY.description} headerOverlay>
+  <div class="globes theme-dark" style="--emblem: var(--color-emblem-visit)">
+    <div class="globes__stage stage-host" data-scene="globes-thread" aria-hidden="true"></div>
+    <div class="globes__body">
+      <Hero lang={lang} title={title} intro={COPY.intro} consult={consult} more={COPY.more} />
+      {members.map((e, i) => <World lang={lang} shot={shots[i]} world={i} card={card(e)} anchor={i === 0 ? 'visit-routes' : undefined} />)}
+      <Unsure lang={lang} title={COPY.unsure.title} text={COPY.unsure.text} />
+      <Cta lang={lang} title={COPY.ctaTitle} text={COPY.ctaText} href={consult} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  /* One stage host for the whole page: it sticks to the screen while the sections scroll over it. */
+  .globes { position: relative; background: var(--color-bg); overflow-x: clip; }
+  .globes__stage { position: sticky; inset: 0 auto auto 0; width: 100%; height: 100vh; height: 100lvh; }
+  .globes__body { position: relative; margin-block-start: -100vh; margin-block-start: -100lvh; }
+  [dir='rtl'] .globes { --dir: -1; }
+  /* without JS there is no canvas: the sections simply follow each other */
+  html:not(.js) .globes__stage { display: none; }
+  html:not(.js) .globes__body { margin-block-start: 0; }
+
+  /* our stills (css tier, no JS) — they stay on top while the canvas fades in under it (0.9 s, base.css), then step aside */
+  .globes-still { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.6s var(--ease-out); }
+  .globes-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  @media (min-width: 1024px) {
+    .globes-still--free img { object-position: 0% 50%; }
+    [dir='rtl'] .globes-still--free img { object-position: 100% 50%; }
+  }
+  .globes__stage.is-drawing ~ .globes__body .globes-still,
+  .globes__stage.was-drawing ~ .globes__body .globes-still { opacity: 0; visibility: hidden; transition: opacity 0.6s var(--ease-out) 0.9s, visibility 0s 1.5s; }
+  .is-poster .globes__body { visibility: hidden; }
+
+  /* the worlds — no JS: one screen each, content over the still · with JS: a tall block, the screen sticky, a rest per name */
+  .gblock { position: relative; }
+  .gblock__screen { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; display: grid; align-items: center; }
+  .gblock__hold { position: relative; z-index: 2; padding-block: calc(76px + var(--space-6)) var(--space-8); }
+  .gblock.is-scrub { height: calc(166vh + var(--n) * 22vh); height: calc(166lvh + var(--n) * 22lvh); }
+  .gblock.is-scrub .gblock__screen { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+  .gblock.is-scrub .gblock__hold { opacity: 0; pointer-events: none; padding-block: calc(76px + var(--space-4)) var(--space-5); }
+  .gblock.is-scrub.is-active .gblock__hold { pointer-events: auto; }
+  @media (max-width: 1023px) {
+    /* phones / portrait: the world holds the upper part of the screen, the card sits at the bottom (above WhatsApp) */
+    .gblock.is-scrub .gblock__screen { align-items: end; }
+    .gblock.is-scrub .gblock__hold { padding-block: var(--space-4) calc(var(--space-3) + 4.5rem); }
+  }
+</style>

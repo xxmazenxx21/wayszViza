@@ -105,7 +105,11 @@ even there every GSAP scene, Lenis and the cursor run. Smoothness = the stage's 
   `islands` (WaysZ Visa «الإقامة والاستثمار» «جزر الحياة الجديدة»: three floating islands at dusk like architects' scale models,
   built in code — houses / trees / buildings instanced and animated in their shaders, a sea shader, ribbons of light (the business
   network, the bridges to the DOM destination names), a key of light and a cloud veil; own render target + one finish pass
-  (tilt-shift from the mips, bloom); ONE host — contract: `reference.md` → «islands»).
+  (tilt-shift from the mips, bloom); ONE host — contract: `reference.md` → «islands»),
+  `globes` (WaysZ Visa «تأشيرات الزيارة» «كرات الذكريات»: three glass globes on a velvet shelf, each holding a tiny world built
+  in code; the camera flies through the glass into each (the near plane follows the scale); faked glass (fresnel, studio reflection,
+  ball-lens bend in the finish pass), atmosphere domes, 1500 instanced particles; own render target + one finish pass; ONE host —
+  contract: `reference.md` → «globes»).
 - **Hand-off between acts**: the canvas moves into the host of the act that is MOST visible. While it paints
   there the host has `.is-drawing` — hide the section's DOM media with CSS on that class
   (`.host.is-drawing ~ .card .media { visibility: hidden }`); when the canvas leaves, the DOM version is back.
@@ -226,6 +230,8 @@ WaysZ Visa «تأشيرات العمل» («المصعد الزجاجي», act `
 Contract: `reference.md` → «lift».
 WaysZ Visa «الإقامة والاستثمار» («جزر الحياة الجديدة», act `islands`): isles-thread · isles-hero · isles-blocks · isles-bridges ·
 isles-cta. Contract: `reference.md` → «islands».
+WaysZ Visa «تأشيرات الزيارة» («كرات الذكريات», act `globes`): globes-thread · globes-hero · globes-world · globes-cta.
+Contract: `reference.md` → «globes».
 WaysZ Visa detail template («خريطة الرحلة», act `atlas`, 18 pages): atlas-thread · atlas-hero · atlas-destinations · atlas-rise ·
 atlas-steps · atlas-docs · atlas-cta (+ accordion, footer-landing). Contract: `reference.md` → «atlas».
 Built for the WaysZ pages (names below = the WaysZ page that uses them; all available here as lazy chunks):

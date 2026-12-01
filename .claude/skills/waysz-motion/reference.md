@@ -485,6 +485,39 @@ starts from exactly it), `sky-all` (css tier: behind the hero once the title set
 - css tier / no JS: `scripts/render-isles-still.mjs` → `isles-<shot>(-m)`; only the hero still is eager; the others are data-src,
   loaded by isles-thread when their section comes near and the canvas is not painting (never on the full tier); `<noscript>` copies.
 
+### globes — WaysZ Visa «تأشيرات الزيارة» «كرات الذكريات» (act `globes`, scenes globes-thread · globes-hero · globes-world · globes-cta)
+
+```html
+<div class="globes theme-dark">
+  <div class="globes__stage stage-host" data-scene="globes-thread" aria-hidden="true"></div>   <!-- ONE sticky host -->
+  <div class="globes__body">                                                                <!-- margin-top: -100lvh -->
+    <section data-scene="globes-hero" data-shot="hero">…</section>                          <!-- sticky 200lvh -->
+    <section class="gblock" data-scene="globes-world" data-shot="tourist" data-world="0">…<li class="gcard__stop" data-dest="DE">…</section>
+    <section class="gblock" data-scene="globes-world" data-shot="family" data-world="1">…</section>      <!-- 166lvh + 22lvh per name -->
+    <section class="gblock" data-scene="globes-world" data-shot="business" data-world="2">…</section>
+    <section data-shot="unsure">…</section>
+    <section data-scene="globes-cta" data-shot="cta">…</section>                            <!-- sticky 220lvh -->
+  </div>
+</div>
+```
+
+- `createGlobesAct(host)` — a velvet shelf (sheen shader with the spotlight pools), three bases, spotlight cones, and three glass
+  globes (ONE instanced shell: fresnel, procedural studio reflection, key highlight, glint sweep, additive — no transmission; ONE
+  instanced back-face atmosphere dome per globe: a coloured haze from outside, the world's sky from inside, depth-writing so the room
+  disappears once inside). Worlds in globe space (radius 1, ground at −0.32), groups `scale.x = side`: the old town (instanced
+  townhouses with windows in the shader, river shader, merged tower / bridge / quays, instanced trees), the winter house (merged,
+  emissive windows and door, instanced pines, the visitor and the host as moving / toggled silhouettes), the hall (merged stage and
+  screen, instanced chairs and audience, stage spots in the shared cone mesh). ONE particle mesh (1500: leaves · snow · confetti ·
+  dust), ONE glow mesh (lanterns per destination name, the door's spill, stage pools). Camera: room poses + Catmull-Rom keyframes
+  per world that pass THROUGH the glass; the near plane shrinks inside. Own render target + one finish pass (ball-lens bend inside
+  each globe's screen disc, crossing flash, tilt-shift inside, bloom, ACES, vignette, grain).
+- Bridge `globes`: `shots` · `shot` (thread) · `push` · `wake` (hero) · `lit` / `count` (per world, the names lit) · `final` (call) ·
+  `pointer` · `side` · `compact` · `poster` (`?globes=hero|tourist|family|business|cta`). `GLOBE_WORLDS` = page order.
+- Phases per world block: travel 0–0.08 · approach 0.08–0.2 · glass ≈ 0.22 · inside 0.3–0.82 (card 0.28–0.87, names 0.38–0.8) · out
+  0.84–1. Family: visitor walks 0.3–0.76, door 0.48–0.62. Business: spots 0.34–0.7. Hero tremble + glint: time-based after the title.
+- css tier / no JS: `scripts/render-globes-still.mjs` → `globes-<shot>(-m)`; only the hero still is eager; the others are data-src,
+  loaded by globes-thread when their section comes near and the canvas is not painting; `<noscript>` copies.
+
 ### destinations (Motion Lab) — sticky cards that stack
 
 Kept for the Motion Lab; Home uses `areas`.
@@ -535,6 +568,7 @@ paths they name live in the WaysZ repo) or add new scenes.
 | 2.4     | Visa Services · request-consultation CTA  | act `airport` (finale host): a plane takes off at sunset beyond a big terminal window · video `airport-takeoff` | `airport-cta` (sticky 240lvh; the call rises as the plane leaves the ground; magnetic button) — BUILT |
 | 3       | Visa detail template (brief v3 §6: hero · 2b types · 2c destinations · 2d benefits · audience · help · documents · FAQ · call) — 9 categories + 9 services, «خريطة الرحلة» | act `atlas`: the night Earth with the page's countries lit and routes from Egypt (categories: their group's mood · services: the «network» world of §1.6b); the finale horizon with a plane of light · stills `atlas-<slug>(-m)` · `atlas-network(-m)` · `atlas-finale` | `atlas-thread` (one sticky host, hero → audience) · `atlas-hero` (sticky 200lvh) · `atlas-rise` (types staged from depth · benefits icons draw · audience · FAQ · «تابع رحلتك») · `atlas-destinations` (sticky, a rest per country → `atlas.stop`) · `atlas-steps` (numbered route) · `atlas-docs` (checklist ticks + «ملف جاهز» seal) · `atlas-cta` (sticky 230lvh → `takeoff`) — BUILT |
 | 3b      | Our services «خدماتنا» (`/visa-services/our-services/`: hero · «اختر ما يحتاجه ملفك» · the 9 services of §3 · «لست متأكدًا…» · call) — «مكتب المستشار» | act `desk`: a consultant's desk at night (wood, navy leather, brass lamp, paper); the lamp clicks on, the crane glides station to station, each object lifts, transforms, settles; the call: the light narrows on the pad · stills `desk-hero(-on)(-m)` · `desk-svc-<slug>` · `desk-cta(-m)` | `desk-thread` (one sticky host, whole page) · `desk-hero` (sticky 190lvh, the click → `desk.lit`) · `desk-services` (170lvh blocks, sticky cards by opacity) · `desk-cta` (sticky 200lvh → `desk.final`) — BUILT |
+| 3a      | Visit visas «تأشيرات الزيارة» (`/visa-services/visit/`: hero · the three pages of the group with their §7b destinations · «لست متأكدًا…» · call) — «كرات الذكريات» | act `globes`: three glass globes on a velvet shelf; the camera flies INTO each (an old town at golden hour · a winter house where two people meet · a conference hall whose spots switch on), a lantern per lit name; back on the shelf the globes glow together · stills `globes-<shot>(-m)` | `globes-thread` (one sticky host) · `globes-hero` (sticky 200lvh, tremble → `globes.wake`) · `globes-world` (a block per world, names → `globes.lit`) · `globes-cta` (sticky 220lvh → `globes.final`) — BUILT |
 | 3c      | Work visas «تأشيرات العمل» (`/visa-services/work/`: hero · the two visas of the group · the chooser · §7b destinations · «لست متأكدًا…» · call) — «المصعد الزجاجي» | act `lift`: a glass lift rising through an endless atrium at night (offices light up, a letter becomes a permit card, a pause between floors, a corridor of opening doors, skylines behind a curtain wall, the clouds, a rooftop at sunrise) · stills `lift-<shot>(-m)` | `lift-thread` (one sticky host + floor counter) · `lift-hero` (sticky 200lvh, doors → `lift.closed`) · `lift-floors` (230 / 170lvh blocks, held by opacity) · `lift-destinations` (a rest per country → `lift.stop`) · `lift-cta` (sticky 220lvh → `lift.final`) — BUILT |
 | 3d      | Residence & investment «الإقامة والاستثمار» (`/visa-services/residence-investment/`: hero · the three pages of the group · §7b destinations of the investment programs · «لست متأكدًا…» · call) — «جزر الحياة الجديدة» | act `islands`: three floating islands at dusk like architects' models (a key of light turns, the clouds part; a neighbourhood lights up, a city block rises, a coast with a glittering sea; bridges of light to the DOM names; the islands drift together, the key settles beside the button) · stills `isles-<shot>(-m)` | `isles-thread` (one sticky host) · `isles-hero` (sticky 200lvh, the turn → `isles.turn`) · `isles-blocks` (240 / 220lvh blocks, held by opacity) · `isles-bridges` (a rest per country → `isles.reach` + `isles.labels`) · `isles-cta` (sticky 220lvh → `isles.final` + `isles.dock`) — BUILT |
 | 13      | About · intro · vision / mission · values · how we work · WaysZ & WaysZ Visa · numbers & certificates · CTA | — (DOM) | globals (`data-split`, one `data-reveal` per section, `data-draw` on the WaysZ → WaysZ Visa route) · `about-sheets` (the five values settle like paper sheets, once) · `about-stats` (counters count up once) — BUILT |

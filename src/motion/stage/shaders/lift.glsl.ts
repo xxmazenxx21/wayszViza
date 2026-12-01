@@ -751,3 +751,42 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }
 `;
+
+// The real city behind the curtain wall (the destinations): ONE screen-filling backdrop, drawn first (after the sky), so the
+// lift frame, the mullions and the glass reflections stay in 3D in front of it. Two photos (A → B) crossfade; each is cover-
+// fitted to the screen with a small margin for its parallax (scroll + desktop pointer). A light grade toward the lift's dusk
+// (cool shadows, a little behind the glass), then the inverse of the finish pass's ACES, so the photo keeps its own colours.
+export const photoVertex = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = position.xy * 0.5 + 0.5;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`;
+
+export const photoFragment = /* glsl */ `
+precision highp float;
+uniform sampler2D tA, tB;
+uniform vec2 uPanA, uPanB;
+uniform float uAspA, uAspB, uView, uZoom, uMix, uAmt, uLift;
+uniform vec3 uNavy;
+varying vec2 vUv;
+vec2 cover(float asp, vec2 pan) {
+  vec2 s = uView > asp ? vec2(1.0, asp / uView) : vec2(uView / asp, 1.0);
+  vec2 m = 0.5 - 0.5 * s / uZoom;                                   // the margin left on each side
+  vec2 uv = (vUv - 0.5) * s / uZoom + 0.5 + clamp(pan + vec2(0.0, -uLift), -m, m);
+  return vec2(uv.x, 1.0 - uv.y);                                    // ImageBitmap rows are top-down
+}
+vec3 invAces(vec3 y) {
+  y = clamp(y, 0.0, 0.965);
+  return (0.03 - 0.59 * y - sqrt(max(-1.0127 * y * y + 1.3702 * y + 0.0009, 0.0))) / (2.0 * (2.43 * y - 2.51));
+}
+void main() {
+  vec3 a = texture2D(tA, cover(uAspA, uPanA)).rgb;
+  vec3 col = uMix > 0.0 ? mix(a, texture2D(tB, cover(uAspB, uPanB)).rgb, uMix) : a;
+  float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col *= mix(vec3(0.93, 0.97, 1.05), vec3(1.0), smoothstep(0.0, 0.35, l));   // cool, deep shadows (dusk)
+  col = invAces(col * 0.94);
+  gl_FragColor = vec4(mix(uNavy * 0.25, col, uAmt), 1.0);
+}
+`;
