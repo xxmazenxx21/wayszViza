@@ -291,3 +291,55 @@ export const desk = {
   compact: false,                            // small / portrait screens: the object holds the upper part of the screen
   poster: '' as DeskPoster,
 };
+
+/**
+ * WaysZ Visa — «تأشيرات العمل», «المصعد الزجاجي» / "The Glass Lift" (docs/work-creative-treatment.md).
+ * Written by the scenes lift-thread · lift-hero · lift-destinations · lift-cta; read by acts/lift.ts (ONE host for the
+ * whole page) and by lift-thread's floor counter (DOM). The car's path — which floor it is on at every point of the
+ * page — is ONE pure function (liftFloor) shared by both, so the counter always shows the floor the camera is at.
+ */
+export type LiftShot = 'hero' | 'work' | 'choose' | 'seeker' | 'dest' | 'unsure' | 'cta';
+/** dev only (?lift=…): a still for the css tier (scripts/render-lift-still.mjs) */
+export type LiftPoster = '' | 'hero' | 'work' | 'choose' | 'seeker' | 'dest' | 'cta';
+export const LIFT = {
+  floorH: 4.2,                               // metres from slab to slab
+  seekerFloor: 5,                            // the floor of open doors (the job seeker visa)
+  glassFrom: 9,                              // above this floor the far side of the atrium is a wall of glass (the city)
+  top: 30,                                   // the last floor of offices
+  roof: 96,                                  // the rooftop above the clouds (the call)
+} as const;
+const ramp01 = (v: number, a: number, b: number) => { const t = Math.min(Math.max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/**
+ * The car's floor (fractional: 4.5 = half way between the 4th and the 5th) at a point of the page.
+ * shot = section index + progress (bridge.lift.shot) · stop = destinations position (0…n−1) · n = number of stops.
+ */
+export function liftFloor(shots: readonly LiftShot[], shot: number, stop = 0, n = 1): number {
+  const i = Math.min(Math.max(Math.floor(shot), 0), Math.max(shots.length - 1, 0));
+  const f = Math.min(Math.max(shot - i, 0), 1);
+  switch (shots[i] ?? 'hero') {
+    case 'hero': return lerp(0, 1.3, Math.pow(ramp01(f, 0.3, 1), 1.6));             // the ascent starts slowly
+    case 'work': return lerp(1.3, 3.5, ramp01(f, 0, 1));
+    case 'choose': return lerp(3.5, 4.58, 1 - Math.pow(1 - Math.min(f / 0.5, 1), 3));   // slows, pauses between floors
+    case 'seeker': return lerp(4.58, LIFT.seekerFloor, ramp01(f, 0, 0.22));
+    case 'dest': {
+      const climb = lerp(LIFT.seekerFloor, LIFT.glassFrom + 0.6, ramp01(f, 0, 0.12));
+      return climb + (Math.max(stop, 0) / Math.max(n - 1, 1)) * 11.4;
+    }
+    case 'unsure': return lerp(LIFT.glassFrom + 12, LIFT.top - 5.2, ramp01(f, 0, 1));
+    default: return lerp(LIFT.roof - 0.45, LIFT.roof, ramp01(f, 0, 0.32));             // the call: arrives at the roof
+  }
+}
+export const lift = {
+  shots: [] as LiftShot[],                   // the [data-shot] sections, in page order
+  shot: 0,                                   // section index + progress inside it (0…shots.length) → car, camera, objects
+  push: 0,                                   // hero: 0…1 — the text leaves, the ascent starts
+  closed: false,                             // hero: the doors have slid shut (once the title is up)
+  stop: 0,                                   // destinations: position along the list (0…n−1, fractions = moving)
+  cities: [] as string[],                    // destinations: ISO code of each stop, in page order (seeds the skylines)
+  final: 0,                                  // the call: 0…1 — the mist clears, the doors open on the sunrise
+  pointer: { x: 0, y: 0 },                   // mouse over the page, −1…1 (touch never writes it)
+  side: 1 as 1 | -1,                         // 1 = LTR (doors on the right, text on the left) · −1 = RTL (mirrored world)
+  compact: false,                            // small / portrait screens: the view holds the upper part of the screen
+  poster: '' as LiftPoster,
+};

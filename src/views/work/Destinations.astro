@@ -1,0 +1,91 @@
+---
+/**
+ * «تأشيرات العمل» — «وجهات نعمل عليها» (brief v3 §7b: the work visa's eleven, then the job seeker visa's six), labelled with
+ * the visa names. Scene: motion/scenes/lift-destinations.ts. One sticky screen with a rest per country: the car rises and
+ * each country's skyline wipes in behind the glass; its name lights up here (the big name above the list repeats it for the
+ * eye only — aria-hidden). Every name is a link: the consultation form with the visa and the country prefilled.
+ * css tier: the still behind, the names still light up in turn. No JS: a plain list of links.
+ */
+import Still from './Still.astro';
+import { useTranslations, type Lang } from '../../i18n';
+
+export interface Leg { label: string; countries: { code: string; name: string; href: string }[] }
+interface Props { lang: Lang; legs: Leg[] }
+const { lang, legs } = Astro.props;
+const t = useTranslations(lang);
+const all = legs.flatMap((l) => l.countries);
+---
+<section class="ldest" id="destinations" data-scene="lift-destinations" data-shot="dest" data-waypoint aria-labelledby="ldest-title" style={`--n: ${all.length}`}>
+  <div class="ldest__sticky">
+    <Still name="lift-dest" free />
+    <div class="ldest__scrim" aria-hidden="true"></div>
+    <div class="ldest__in container">
+      <div class="ldest__panel">
+        <h2 class="ldest__title" id="ldest-title">{t.visa.destinations}</h2>
+        <p class="ldest__hint" id="ldest-hint">{t.visa.destinationsHint}</p>
+        <p class="ldest__now" aria-hidden="true">{all.map((c) => <span>{c.name}</span>)}</p>
+        {legs.map((leg) => (
+          <div class="ldest__leg">
+            <h3 class="ldest__leg-name">{leg.label}</h3>
+            <ul class="ldest__list" role="list">
+              {leg.countries.map((c) => (
+                <li class="ldest__stop" data-city={c.code}><a href={c.href} aria-describedby="ldest-hint">{c.name}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ldest { position: relative; }
+  .ldest__sticky { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; display: grid; align-items: center; }
+  .ldest__scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 92%, transparent), color-mix(in srgb, var(--color-bg) 50%, transparent) 60%, transparent); }
+  .ldest__in { position: relative; z-index: 2; padding-block: var(--section-y); }
+  .ldest__title { font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem); line-height: 1.25; }
+  .ldest__hint { margin-block-start: var(--space-3); max-width: 40ch; color: var(--color-ink-muted); line-height: 1.75; }
+  .ldest__now { display: none; }
+  .ldest__leg { margin-block-start: var(--space-5); }
+  .ldest__leg-name { font-size: var(--text-base); line-height: 1.4; color: var(--color-ink-muted); transition: color 0.4s var(--ease-out); }
+  .ldest__leg.is-on .ldest__leg-name { color: var(--emblem); }
+  .ldest__list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+  .ldest__stop a {
+    display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-4); border-radius: var(--radius-pill);
+    color: color-mix(in srgb, var(--color-ink) 84%, transparent); text-decoration: none; font-size: var(--text-sm);
+    background: color-mix(in srgb, var(--color-bg) 70%, transparent); border: 1px solid var(--color-border);
+    transition: color 0.35s var(--ease-out), border-color 0.35s var(--ease-out), background-color 0.35s var(--ease-out);
+  }
+  .ldest__stop a:hover, .ldest__stop a:focus-visible { border-color: color-mix(in srgb, var(--color-accent) 60%, transparent); color: var(--color-ink); }
+  .ldest__stop.is-on a {
+    color: var(--color-ink); font-weight: var(--weight-bold);
+    border-color: color-mix(in srgb, var(--emblem) 70%, transparent); background: color-mix(in srgb, var(--emblem) 16%, var(--color-bg));
+  }
+
+  /* with JS: one sticky screen, a rest per country */
+  :global(.js) .ldest { height: calc(100vh + (var(--n) + 0.5) * 26vh); height: calc(100lvh + (var(--n) + 0.5) * 26lvh); }
+  :global(.js) .ldest__sticky { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+  :global(.js) .ldest__in { padding-block: calc(76px + var(--space-5)) var(--space-6); }
+  :global(.js) .ldest__now {
+    display: grid; margin-block-start: var(--space-4); font-size: clamp(1.8rem, 1rem + 3vw, 3.4rem); font-weight: var(--weight-bold);
+    line-height: 1.3; color: var(--emblem);
+  }
+  :global(.js) .ldest__now span { grid-area: 1 / 1; opacity: 0; translate: 0 0.3em; transition: opacity 0.5s var(--ease-out), translate 0.6s var(--ease-out); }
+  :global(.js) .ldest__now span.is-on { opacity: 1; translate: 0 0; }
+  @media (min-width: 1024px) {
+    .ldest__panel { max-width: 34rem; }
+    .ldest__scrim { background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 90%, transparent), color-mix(in srgb, var(--color-bg) 55%, transparent) 42%, transparent 66%); }
+    :global([dir='rtl']) .ldest__scrim { background: linear-gradient(to left, color-mix(in srgb, var(--color-bg) 90%, transparent), color-mix(in srgb, var(--color-bg) 55%, transparent) 42%, transparent 66%); }
+  }
+  @media (max-width: 1023px) {
+    :global(.js) .ldest__sticky { align-items: end; }
+    :global(.js) .ldest__in { padding-block-end: calc(var(--space-4) + 4.5rem); }
+    :global(.js) .ldest__hint { display: none; }
+    :global(.js) .ldest__title { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); }
+    :global(.js) .ldest__now { margin-block-start: var(--space-2); }
+    :global(.js) .ldest__leg { margin-block-start: var(--space-3); }
+    :global(.js) .ldest__list { gap: 0.35rem; margin-block-start: var(--space-2); }
+    :global(.js) .ldest__stop a { min-height: 36px; padding-inline: var(--space-3); font-size: var(--text-xs); }
+  }
+</style>

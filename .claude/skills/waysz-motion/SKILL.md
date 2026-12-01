@@ -96,7 +96,12 @@ even there every GSAP scene, Lenis and the cursor run. Smoothness = the stage's 
   13 in the finale),
   `desk` (WaysZ Visa «خدماتنا» «مكتب المستشار»: a consultant's desk at night built in code — nine service objects that lift,
   transform and settle as the crane glides station to station, a brass lamp that turns to each; own render target + one finish
-  pass; ONE host for the whole page — contract: `reference.md` → «desk»).
+  pass; ONE host for the whole page — contract: `reference.md` → «desk»),
+  `lift` (WaysZ Visa «تأشيرات العمل» «المصعد الزجاجي»: a glass lift rising through an endless atrium at night, built in code —
+  office bays as ONE instanced quad mesh with an interior-mapping shader, a letter that folds into a permit card, a corridor of
+  opening doors, procedural skylines behind a curtain wall, the climb through the clouds to a rooftop at sunrise; own render
+  target + one finish pass (bloom, mist); ONE host; the car's path `liftFloor()` in bridge.ts also drives the DOM floor counter —
+  contract: `reference.md` → «lift»).
 - **Hand-off between acts**: the canvas moves into the host of the act that is MOST visible. While it paints
   there the host has `.is-drawing` — hide the section's DOM media with CSS on that class
   (`.host.is-drawing ~ .card .media { visibility: hidden }`); when the canvas leaves, the DOM version is back.
@@ -213,6 +218,8 @@ home-types · home-finder · home-why · home-steps · home-testimonials · home
 footer-landing). Contract: `reference.md` → «cabin».
 WaysZ Visa Services («رحلة في المطار», act `airport`): airport-thread · airport-hero · airport-rests · airport-faq ·
 airport-cta (+ accordion, footer-landing). Contract: `reference.md` → «airport».
+WaysZ Visa «تأشيرات العمل» («المصعد الزجاجي», act `lift`): lift-thread · lift-hero · lift-floors · lift-destinations · lift-cta.
+Contract: `reference.md` → «lift».
 WaysZ Visa detail template («خريطة الرحلة», act `atlas`, 18 pages): atlas-thread · atlas-hero · atlas-destinations · atlas-rise ·
 atlas-steps · atlas-docs · atlas-cta (+ accordion, footer-landing). Contract: `reference.md` → «atlas».
 Built for the WaysZ pages (names below = the WaysZ page that uses them; all available here as lazy chunks):

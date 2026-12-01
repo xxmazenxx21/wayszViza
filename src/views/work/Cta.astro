@@ -1,0 +1,39 @@
+---
+/**
+ * «تأشيرات العمل» — the call, on the rooftop above the clouds. Scene: motion/scenes/lift-cta.ts. The mist clears, the doors
+ * slide open on the sunrise; the call rises (centred, magnetic button). css tier / no JS: our still of that moment.
+ */
+import Still from './Still.astro';
+import { useTranslations, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; title: string; text: string; href: string }
+const { lang, title, text, href } = Astro.props;
+const t = useTranslations(lang);
+---
+<section class="lcta" data-scene="lift-cta" data-shot="cta" aria-labelledby="lcta-title">
+  <div class="lcta__sticky">
+    <Still name="lift-cta" />
+    <div class="lcta__scrim" aria-hidden="true"></div>
+    <div class="lcta__in container">
+      <h2 class="lcta__title" id="lcta-title">{title}</h2>
+      <p class="lcta__text">{text}</p>
+      <a class="btn btn--accent lcta__btn" href={href} data-magnetic>{t.cta.request}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lcta { position: relative; }
+  .lcta__sticky { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; }
+  :global(.js) .lcta { height: 220vh; height: 220lvh; }
+  :global(.js) .lcta__sticky { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+  .lcta__scrim {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(44rem 24rem at 50% 50%, color-mix(in srgb, var(--color-bg) 64%, transparent), color-mix(in srgb, var(--color-bg) 22%, transparent) 70%, transparent);
+  }
+  .lcta__in { position: relative; z-index: 2; display: grid; justify-items: center; gap: var(--space-4); text-align: center; padding-block: var(--space-8); }
+  .lcta__title { max-width: 16ch; font-size: clamp(2.2rem, 1.3rem + 3.6vw, 4.6rem); line-height: 1.15; text-shadow: 0 2px 30px color-mix(in srgb, var(--color-bg) 85%, transparent); }
+  :global([dir='rtl']) .lcta__title { line-height: 1.35; }
+  .lcta__text { max-width: 44ch; font-size: var(--text-lg); line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 92%, transparent); text-shadow: 0 1px 18px color-mix(in srgb, var(--color-bg) 90%, transparent); }
+  .lcta__btn { margin-block-start: var(--space-3); min-height: 54px; padding-inline: var(--space-7); }
+</style>

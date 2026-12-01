@@ -1,0 +1,57 @@
+---
+/**
+ * «تأشيرات العمل» — «لست متأكدًا من نوع تأشيرتك؟» → /assessment/. The lift rises past the last floor and into the clouds
+ * (lift-thread, shot `unsure`): night glass with a compass. No scene of its own (one data-reveal).
+ */
+import { localizePath, useTranslations, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; title: string; text: string }
+const { lang, title, text } = Astro.props;
+const t = useTranslations(lang);
+const arrow = 'M5 12h14m-6-6 6 6-6 6';
+---
+<section class="lunsure" data-shot="unsure" aria-label={title}>
+  <div class="container">
+    <a class="lunsure__card" href={localizePath('/assessment/', lang)} data-reveal="up">
+      <svg class="lunsure__compass" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" /><circle cx="24" cy="24" r="15" stroke-dasharray="2 4" /><path class="lunsure__needle" d="M24 10l4.5 14L24 38l-4.5-14Z" /></svg>
+      <span class="lunsure__body">
+        <span class="lunsure__title">{title}</span>
+        <span class="lunsure__text">{text}</span>
+      </span>
+      <span class="lunsure__go">
+        {t.nav.findVisa}
+        <svg class="icon-dir" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={arrow} /></svg>
+      </span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .lunsure { position: relative; padding-block: var(--space-8); }
+  :global(.js) .lunsure { min-height: 120vh; min-height: 120lvh; display: grid; align-items: center; }
+  .lunsure__card {
+    display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-4) var(--space-5);
+    max-width: 40rem; padding: var(--space-6); border-radius: var(--radius-lg);
+    background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--color-accent) 20%, var(--color-bg-alt)) 0%, color-mix(in srgb, var(--color-bg) 88%, transparent) 60%);
+    border: 1px solid var(--color-border); color: var(--color-ink); text-decoration: none;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+  .lunsure__card:hover { border-color: color-mix(in srgb, var(--color-accent) 55%, transparent); }
+  .lunsure__compass { width: 3.5rem; height: 3.5rem; fill: none; stroke: color-mix(in srgb, var(--color-accent) 70%, transparent); stroke-width: 1.6; }
+  .lunsure__needle { fill: var(--color-accent); stroke: none; transform-origin: 24px 24px; transition: rotate 1.2s var(--ease-out); }
+  .lunsure__card:hover .lunsure__needle, .lunsure__card:focus-visible .lunsure__needle { rotate: 200deg; }
+  .lunsure__body { display: grid; gap: var(--space-2); }
+  .lunsure__title { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-xl); line-height: 1.35; }
+  .lunsure__text { color: var(--color-ink-muted); line-height: 1.75; }
+  .lunsure__go { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-bold); color: var(--color-link); }
+  .lunsure__go svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: translate var(--dur-base) var(--ease-out); }
+  .lunsure__card:hover .lunsure__go svg { translate: calc(5px * var(--dir, 1)) 0; }
+  @media (min-width: 640px) {
+    .lunsure__card { grid-template-columns: auto 1fr auto; }
+    .lunsure__go { grid-column: auto; }
+  }
+  @media (max-width: 1023px) {
+    :global(.js) .lunsure { align-items: end; padding-block-end: calc(var(--space-6) + 4rem); }
+  }
+</style>

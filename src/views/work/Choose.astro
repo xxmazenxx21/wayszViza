@@ -1,0 +1,71 @@
+---
+/**
+ * «تأشيرات العمل» — the chooser: the lift pauses between floors and asks which route is yours. Built on the job seeker
+ * visa's FAQ (brief v3 §9.2 — its answer is the line under the heading, read from the JSON). Two answers on the glass,
+ * each a link to its visa's page (names from the JSON). Scene: lift-floors (the block holds; the answers rise the first
+ * time). css tier: the still behind. No JS: a plain section.
+ */
+import Still from './Still.astro';
+import type { Lang } from '../../i18n';
+
+export interface Answer { ask: string; name: string; line: string; href: string }
+interface Props { lang: Lang; title: string; line: string; answers: Answer[] }
+const { title, line, answers } = Astro.props;
+const arrow = 'M5 12h14m-6-6 6 6-6 6';
+---
+<section class="lblock lchoose" data-scene="lift-floors" data-shot="choose" aria-labelledby="lchoose-title">
+  <div class="lblock__screen">
+    <Still name="lift-choose" />
+    <div class="lchoose__scrim" aria-hidden="true"></div>
+    <div class="lblock__hold container">
+      <h2 class="lchoose__title" id="lchoose-title">{title}</h2>
+      <p class="lchoose__line">{line}</p>
+      <ul class="lchoose__answers" role="list">
+        {answers.map((a) => (
+          <li class="lchoose__answer">
+            <a href={a.href}>
+              <span class="lchoose__ask">{a.ask}</span>
+              <span class="lchoose__name">
+                {a.name}
+                <svg class="icon-dir" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d={arrow} /></svg>
+              </span>
+              <span class="lchoose__sub">{a.line}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lchoose__scrim { display: none; }
+  .lchoose .lblock__hold { text-align: center; }
+  .lchoose__title { font-size: clamp(2rem, 1.2rem + 3vw, 3.8rem); line-height: 1.2; text-shadow: 0 2px 28px color-mix(in srgb, var(--color-bg) 90%, transparent); }
+  .lchoose__line { margin: var(--space-4) auto 0; max-width: 46ch; font-size: var(--text-lg); line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 86%, transparent); text-shadow: 0 1px 18px color-mix(in srgb, var(--color-bg) 90%, transparent); }
+  .lchoose__answers { display: grid; gap: var(--space-4); margin: var(--space-7) auto 0; max-width: 56rem; }
+  .lchoose__answer a {
+    position: relative; display: grid; gap: var(--space-2); justify-items: center; height: 100%;
+    padding: var(--space-6); border-radius: var(--radius-lg); color: var(--color-ink); text-decoration: none;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 16%, transparent), color-mix(in srgb, var(--color-bg) 72%, transparent));
+    border: 1px solid color-mix(in srgb, var(--color-accent) 34%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 18%, transparent), 0 0 60px -20px color-mix(in srgb, var(--color-accent) 50%, transparent);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    transition: border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+  }
+  .lchoose__answer a:hover, .lchoose__answer a:focus-visible {
+    border-color: color-mix(in srgb, var(--color-accent) 70%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 22%, transparent), 0 0 80px -16px color-mix(in srgb, var(--color-accent) 70%, transparent);
+  }
+  .lchoose__ask { font-size: var(--text-lg); color: color-mix(in srgb, var(--color-ink) 82%, transparent); }
+  .lchoose__name { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.35; color: var(--color-ink); }
+  .lchoose__name svg { fill: none; stroke: var(--color-link); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: translate var(--dur-base) var(--ease-out); }
+  .lchoose__answer a:hover .lchoose__name svg { translate: calc(5px * var(--dir, 1)) 0; }
+  .lchoose__sub { max-width: 30ch; font-size: var(--text-sm); line-height: 1.7; color: var(--color-ink-muted); }
+  @media (min-width: 640px) { .lchoose__answers { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 1023px) {
+    .lchoose__answers { margin-block-start: var(--space-5); gap: var(--space-3); }
+    .lchoose__answer a { padding: var(--space-4) var(--space-5); }
+    .lchoose__line { font-size: var(--text-base); }
+  }
+</style>

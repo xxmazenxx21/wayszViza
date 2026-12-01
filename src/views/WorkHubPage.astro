@@ -1,0 +1,168 @@
+---
+/**
+ * «تأشيرات العمل» / Work visas — /visa-services/work/ (+ /en/), the header panel «خدمات التأشيرات» → «تأشيرات العمل».
+ * «المصعد الزجاجي» / "The Glass Lift" (docs/work-creative-treatment.md): a glass lift rising through an endless atrium at
+ * night, real-time 3D (stage act `lift`) behind the whole page — ONE stage host that CSS keeps on screen (sticky), with the
+ * floor counter (DOM, aria-hidden) in it; the sections scroll over it and drive the car (scene lift-thread):
+ *   hero (the doors shut, the ascent starts) → the work visa's floor (a letter becomes a permit card) → the chooser (a pause
+ *   between floors) → the job seeker visa's floor (a corridor of opening doors) → the destinations (skylines behind the
+ *   glass) → «لست متأكدًا…» (into the clouds) → the call (the rooftop at sunrise).
+ * Content from src/content/visas/ (group `work`, in its order): names, the §7 short line + «تناسب:», the types, the §7b
+ * destinations, and the job seeker FAQ answer under the chooser. Country names: src/lib/countries.ts. Page copy below.
+ * css tier / no JS: our stills of the lift (scripts/render-lift-still.mjs) behind the same content. SEO: as before.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from './work/Hero.astro';
+import Floor, { type FloorCard } from './work/Floor.astro';
+import Choose from './work/Choose.astro';
+import Destinations, { type Leg } from './work/Destinations.astro';
+import Unsure from './work/Unsure.astro';
+import Cta from './work/Cta.astro';
+import { site } from '../lib/site';
+import { countries } from '../lib/countries';
+import { hubMembers } from '../data/hubs';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const COPY = {
+  ar: {
+    intro: 'عرض عمل بين يديك، أو خبرة تبحث عن فرصتها في بلد آخر: كل خطوة مهنية بالخارج تبدأ بتأشيرة مناسبة وملف قوي. نحدد معك المسار الأنسب لوضعك، ونرتب مستندات مؤهلاتك وصاحب العمل كما تطلبها جهة التقديم، لتصعد إلى خطوتك التالية بثقة.',
+    description: 'تأشيرة العمل وتأشيرة البحث عن عمل مع WaysZ Visa: إرشاد في الشروط العامة وتجهيز ملف مؤهلاتك خطوة بخطوة.',
+    more: 'اختر مسارك',
+    floor: 'الطابق',
+    chooseTitle: 'أي المسارين يناسبك؟',
+    offer: 'عندك عرض عمل؟',
+    offerLine: 'عرضك جاهز، ونجهز معك ملف تأشيرته بنفس القوة.',
+    notYet: 'لسه؟',
+    notYetLine: 'مؤهلاتك تفتح لك الباب، ونرتب معك ملف البحث وخطته.',
+    unsure: { title: 'لست متأكدًا من نوع تأشيرتك؟', text: 'أجب عن أسئلة قصيرة في أقل من دقيقة، ونرشح لك نوع التأشيرة الأقرب لحالتك.' },
+    ctaTitle: 'ابدأ مسارك المهني بالخارج',
+    ctaText: 'شاركنا مؤهلاتك ووجهتك، ونوضح لك الخطوات والمستندات المطلوبة لملفك.',
+  },
+  en: {
+    intro: 'A job offer in hand, or experience looking for its opportunity in another country: every career move abroad starts with the right visa and a strong file. We find the route that fits your situation and prepare your qualifications and employer documents the way the authority asks for them — so you can take your next step up with confidence.',
+    description: 'Work and job seeker visas with WaysZ Visa: guidance on the general requirements and on your qualifications file, step by step.',
+    more: 'Choose your route',
+    floor: 'Floor',
+    chooseTitle: 'Which route is yours?',
+    offer: 'Have a job offer?',
+    offerLine: 'Your offer is ready — we’ll build a visa file just as strong.',
+    notYet: 'Not yet?',
+    notYetLine: 'Your qualifications open the door — we’ll prepare your search file and plan with you.',
+    unsure: { title: 'Not sure which visa you need?', text: 'Answer a few short questions in under a minute and we’ll suggest the visa type closest to your situation.' },
+    ctaTitle: 'Start your career path abroad',
+    ctaText: 'Share your qualifications and destination, and we’ll explain the steps and the documents your file needs.',
+  },
+}[lang];
+
+// the two pages of the group (brief v3 §2), in their order — the act's floors are built for exactly these two
+const members = await hubMembers('work');
+if (members.map((e) => e.id).join() !== 'work-visa,job-seeker-visa') {
+  throw new Error('[work] the work group in src/content/visas/ is no longer work-visa + job-seeker-visa — update views/WorkHubPage.astro and the act `lift`');
+}
+const [work, seeker] = members;
+const title = t.nav.tiles.work;
+const consult = localizePath('/consultation/', lang);
+const card = (e: (typeof members)[number]): FloorCard => {
+  const v = e.data[lang];
+  return {
+    id: e.id, href: localizePath(`/visa-services/${e.id}/`, lang), name: v.name, en: e.data.en.name,
+    text: v.summary?.text ?? v.description, fit: v.summary?.fit, types: (v.types ?? []).map((x) => x.text),
+  };
+};
+// the chooser: built on the job seeker visa's FAQ («هل تناسبني هذه التأشيرة أم تأشيرة العمل؟», brief v3 §9.2)
+const faq = seeker.data[lang].faq.at(-1);
+if (!faq) throw new Error('[work] job-seeker-visa has no FAQ for the chooser');
+const answers = [
+  { ask: COPY.offer, name: work.data[lang].name, line: COPY.offerLine, href: localizePath(`/visa-services/${work.id}/`, lang) },
+  { ask: COPY.notYet, name: seeker.data[lang].name, line: COPY.notYetLine, href: localizePath(`/visa-services/${seeker.id}/`, lang) },
+];
+// destinations (brief v3 §7b, from the JSON): each country → the consultation form with the visa and the country
+const legs: Leg[] = members.map((e) => ({
+  label: e.data[lang].name,
+  countries: countries((e.data[lang].destinations ?? []).flatMap((l) => l.countries), lang)
+    .map((c) => ({ ...c, href: `${consult}?type=${e.id}&destination=${c.code}` })),
+}));
+const digits = '0123456789'.split('');
+---
+<BaseLayout lang={lang} title={`${title} | ${site.name}`} description={COPY.description} headerOverlay>
+  <div class="lift theme-dark" style="--emblem: var(--color-emblem-work)">
+    <div class="lift__stage stage-host" data-scene="lift-thread" aria-hidden="true">
+      <div class="lift-counter">
+        <svg class="lift-counter__arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2 10.5 9h-9Z" /></svg>
+        <span class="lift-counter__label">{COPY.floor}</span>
+        <span class="lift-counter__digits" dir="ltr">
+          {[0, 1].map(() => <span class="lift-counter__win"><span class="lift-counter__strip">{digits.map((d) => <span>{d}</span>)}</span></span>)}
+        </span>
+      </div>
+    </div>
+    <div class="lift__body">
+      <Hero lang={lang} title={title} intro={COPY.intro} consult={consult} more={COPY.more} />
+      <Floor lang={lang} shot="work" card={card(work)} anchor="work-routes" />
+      <Choose lang={lang} title={COPY.chooseTitle} line={faq.a} answers={answers} />
+      <Floor lang={lang} shot="seeker" card={card(seeker)} />
+      <Destinations lang={lang} legs={legs} />
+      <Unsure lang={lang} title={COPY.unsure.title} text={COPY.unsure.text} />
+      <Cta lang={lang} title={COPY.ctaTitle} text={COPY.ctaText} href={consult} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  /* One stage host for the whole page: it sticks to the screen while the sections scroll over it. */
+  .lift { position: relative; background: var(--color-bg); overflow-x: clip; }
+  .lift__stage { position: sticky; inset: 0 auto auto 0; width: 100%; height: 100vh; height: 100lvh; }
+  .lift__body { position: relative; margin-block-start: -100vh; margin-block-start: -100lvh; }
+  [dir='rtl'] .lift { --dir: -1; }
+  /* without JS there is no canvas: the sections simply follow each other */
+  html:not(.js) .lift__stage { display: none; }
+  html:not(.js) .lift__body { margin-block-start: 0; }
+
+  /* our stills of the lift (css tier, no JS) — they step aside once the canvas paints */
+  .lift-still { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.9s var(--ease-out); }
+  .lift-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  @media (min-width: 1024px) {
+    .lift-still--free img { object-position: 0% 50%; }
+    [dir='rtl'] .lift-still--free img { object-position: 100% 50%; }
+  }
+  .lift__stage.is-drawing ~ .lift__body .lift-still { opacity: 0; }
+  .lift__stage.was-drawing ~ .lift__body .lift-still { display: none; }
+  .is-poster .lift__body, .is-poster .lift-counter { visibility: hidden; }
+
+  /* the held blocks (the two floors, the chooser) — no JS: one screen each, content over the still */
+  .lblock { position: relative; }
+  .lblock__screen { position: relative; overflow: clip; min-height: 100vh; min-height: 100svh; display: grid; align-items: center; }
+  .lblock__hold { position: relative; z-index: 2; padding-block: calc(76px + var(--space-6)) var(--space-8); }
+  .lblock.is-scrub { height: 230vh; height: 230lvh; }
+  .lchoose.is-scrub { height: 170vh; height: 170lvh; }
+  .lblock.is-scrub .lblock__screen { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+  .lblock.is-scrub .lblock__hold { opacity: 0; pointer-events: none; }
+  .lblock.is-scrub.is-active .lblock__hold { pointer-events: auto; }
+  @media (max-width: 1023px) {
+    /* phones / portrait: the lift holds the upper part of the screen, the content sits at the bottom (above WhatsApp) */
+    .lblock.is-scrub .lblock__screen { align-items: end; }
+    .lblock.is-scrub .lblock__hold { padding-block: var(--space-6) calc(var(--space-4) + 4.5rem); }
+  }
+
+  /* the floor counter: a small glass plate in the corner, the digits roll */
+  .lift-counter {
+    position: absolute; z-index: 3; inset-block-start: calc(76px + var(--space-4)); inset-inline-end: max(var(--space-4), calc((100% - var(--container, 80rem)) / 2));
+    display: inline-flex; align-items: center; gap: var(--space-2); padding: 0.45rem 0.8rem 0.45rem 0.7rem; border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-bg) 62%, transparent); border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    color: var(--color-ink); opacity: 0; translate: 0 -6px; transition: opacity 0.8s var(--ease-out), translate 0.8s var(--ease-out);
+  }
+  .lift-counter.is-on { opacity: 1; translate: 0 0; }
+  .lift-counter__label { font-size: var(--text-xs); color: var(--color-ink-muted); }
+  .lift-counter__arrow { width: 0.7rem; height: 0.7rem; fill: var(--emblem); opacity: 0.45; transition: opacity 0.3s, rotate 0.4s var(--ease-out); }
+  .lift-counter.is-moving .lift-counter__arrow { opacity: 1; animation: lift-arrow 0.7s var(--ease-in-out) infinite; }
+  .lift-counter.is-down .lift-counter__arrow { rotate: 180deg; }
+  @keyframes lift-arrow { 50% { translate: 0 -2px; } }
+  .lift-counter__digits { display: inline-flex; font-weight: var(--weight-bold); font-size: var(--text-base); font-variant-numeric: tabular-nums; line-height: 1; }
+  .lift-counter__win { display: block; height: 1em; overflow: hidden; }
+  .lift-counter__strip { display: grid; translate: 0 calc(var(--n, 0) * -10%); transition: translate 0.55s var(--ease-out); }
+  .lift-counter__strip span { display: block; height: 1em; }
+</style>

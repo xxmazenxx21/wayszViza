@@ -420,6 +420,38 @@ starts from exactly it), `sky-all` (css tier: behind the hero once the title set
 - css tier / no JS: `scripts/render-desk-still.mjs` → `desk-hero(-m)` (lamp off, LCP) → CSS flicker to `desk-hero-on(-m)`,
   `desk-svc-<slug>` squares beside the cards (native lazy; `display:none` once the canvas painted), `desk-cta(-m)`.
 
+### lift — WaysZ Visa «تأشيرات العمل» «المصعد الزجاجي» (act `lift`, scenes lift-thread · lift-hero · lift-floors · lift-destinations · lift-cta)
+
+```html
+<div class="lift theme-dark">
+  <div class="lift__stage stage-host" data-scene="lift-thread" aria-hidden="true"><div class="lift-counter">…</div></div>   <!-- ONE sticky host + the floor counter -->
+  <div class="lift__body">                                                                <!-- margin-top: -100lvh -->
+    <section data-scene="lift-hero" data-shot="hero">…</section>                          <!-- sticky 200lvh -->
+    <section class="lblock lfloor" data-scene="lift-floors" data-shot="work">…</section>  <!-- 230lvh, screen sticky -->
+    <section class="lblock lchoose" data-scene="lift-floors" data-shot="choose">…</section>   <!-- 170lvh -->
+    <section class="lblock lfloor" data-scene="lift-floors" data-shot="seeker">…</section>
+    <section data-scene="lift-destinations" data-shot="dest"><li data-city="CA">…</li>…</section>   <!-- a rest per country -->
+    <section data-shot="unsure">…</section>
+    <section data-scene="lift-cta" data-shot="cta">…</section>                            <!-- sticky 220lvh -->
+  </div>
+</div>
+```
+
+- `createLiftAct(host)` — the atrium in code (unmirrored: −z the atrium, +x the car's doors; RTL mirrors the whole world with
+  `root.scale.x = side`). Office bays: ONE `InstancedMesh` of quads, the room drawn by an interior-mapping shader (panels, carpet,
+  desks, screens, night window, blinds), lit by `uLit` with staggered thresholds and a wave from the car's floor. Glass: fresnel ×
+  procedural reflection, additive. Steel / stone: standard materials with two code-built PMREM rooms (night · dawn, swapped under
+  the mist). Own render target (depth, 4× MSAA, half float, mipmaps) + one finish pass (ACES, bloom from mips, mist, vignette,
+  grain). `prepare`: noise `initTexture`, environments, compile with the target bound, `initRenderTarget`, one draw into a 1×1 target.
+- Bridge `lift`: `shots` · `shot` (thread) · `push` · `closed` (hero) · `stop` · `cities` (destinations) · `final` (call) ·
+  `pointer` · `side` · `compact` · `poster` (`?lift=hero|work|choose|seeker|dest|cta`). `liftFloor(shots, shot, stop, n)` = the car's
+  floor — the act's height AND the DOM counter (the counter lights when the doors shut and runs on the css tier too).
+- Phases: work (letter in 0.08–0.26 · signature 0.26–0.44 · folds 0.44–0.64 · card 0.62–0.7 · turn 0.66–0.84 · leaves 0.9–1) ·
+  seeker (car doors 0.24–0.38 · twelve doors from 0.34, one every 0.04 · compass 0.3–0.86) · unsure (mist 0.42–1) · cta (mist clears
+  0–0.38 · doors 0.32–0.62 · sunrise). Measured: 14–26 draw calls per frame.
+- css tier / no JS: `scripts/render-lift-still.mjs` → `lift-<shot>(-m)`; only the hero still is eager; the others are data-src,
+  loaded by lift-thread when their section comes near and the canvas is not painting (never on the full tier); `<noscript>` copies.
+
 ### destinations (Motion Lab) — sticky cards that stack
 
 Kept for the Motion Lab; Home uses `areas`.
@@ -470,6 +502,7 @@ paths they name live in the WaysZ repo) or add new scenes.
 | 2.4     | Visa Services · request-consultation CTA  | act `airport` (finale host): a plane takes off at sunset beyond a big terminal window · video `airport-takeoff` | `airport-cta` (sticky 240lvh; the call rises as the plane leaves the ground; magnetic button) — BUILT |
 | 3       | Visa detail template (brief v3 §6: hero · 2b types · 2c destinations · 2d benefits · audience · help · documents · FAQ · call) — 9 categories + 9 services, «خريطة الرحلة» | act `atlas`: the night Earth with the page's countries lit and routes from Egypt (categories: their group's mood · services: the «network» world of §1.6b); the finale horizon with a plane of light · stills `atlas-<slug>(-m)` · `atlas-network(-m)` · `atlas-finale` | `atlas-thread` (one sticky host, hero → audience) · `atlas-hero` (sticky 200lvh) · `atlas-rise` (types staged from depth · benefits icons draw · audience · FAQ · «تابع رحلتك») · `atlas-destinations` (sticky, a rest per country → `atlas.stop`) · `atlas-steps` (numbered route) · `atlas-docs` (checklist ticks + «ملف جاهز» seal) · `atlas-cta` (sticky 230lvh → `takeoff`) — BUILT |
 | 3b      | Our services «خدماتنا» (`/visa-services/our-services/`: hero · «اختر ما يحتاجه ملفك» · the 9 services of §3 · «لست متأكدًا…» · call) — «مكتب المستشار» | act `desk`: a consultant's desk at night (wood, navy leather, brass lamp, paper); the lamp clicks on, the crane glides station to station, each object lifts, transforms, settles; the call: the light narrows on the pad · stills `desk-hero(-on)(-m)` · `desk-svc-<slug>` · `desk-cta(-m)` | `desk-thread` (one sticky host, whole page) · `desk-hero` (sticky 190lvh, the click → `desk.lit`) · `desk-services` (170lvh blocks, sticky cards by opacity) · `desk-cta` (sticky 200lvh → `desk.final`) — BUILT |
+| 3c      | Work visas «تأشيرات العمل» (`/visa-services/work/`: hero · the two visas of the group · the chooser · §7b destinations · «لست متأكدًا…» · call) — «المصعد الزجاجي» | act `lift`: a glass lift rising through an endless atrium at night (offices light up, a letter becomes a permit card, a pause between floors, a corridor of opening doors, skylines behind a curtain wall, the clouds, a rooftop at sunrise) · stills `lift-<shot>(-m)` | `lift-thread` (one sticky host + floor counter) · `lift-hero` (sticky 200lvh, doors → `lift.closed`) · `lift-floors` (230 / 170lvh blocks, held by opacity) · `lift-destinations` (a rest per country → `lift.stop`) · `lift-cta` (sticky 220lvh → `lift.final`) — BUILT |
 | 13      | About · intro · vision / mission · values · how we work · WaysZ & WaysZ Visa · numbers & certificates · CTA | — (DOM) | globals (`data-split`, one `data-reveal` per section, `data-draw` on the WaysZ → WaysZ Visa route) · `about-sheets` (the five values settle like paper sheets, once) · `about-stats` (counters count up once) — BUILT |
 | 19.4    | Contact · intro · items · branches · follow us · quick buttons · consultation + tool cards | — (DOM) | globals only (`data-split`, `data-reveal`, `data-magnetic`) — BUILT |
 | 19.5–7  | Privacy · Terms (views/legal/LegalDoc) · 404 | — (DOM) | legal: `data-split` title + one fade · 404: CSS only (the wrong turn draws, the plane bobs) — BUILT |
@@ -477,9 +510,9 @@ paths they name live in the WaysZ repo) or add new scenes.
 | 12      | Consultation · intro + the application sheet (every §12 field) + §4.8 warning | — (DOM) | `paper-sheet` (heading words rise, the sheet is laid on the desk — transforms only; part rules draw once) + `form-flight` (plane on success, shake on error); success state + prefill: the view's script + `src/lib/forms.ts` — BUILT |
 
 Pins: Home may use 3 and uses 0 — the hero, §1.1 and §1.2–1.5 are CSS sticky + scrub. Other pages: max 2 (Visa Services, the
-visa detail template and «خدماتنا» use 0).
+visa detail template, «خدماتنا» and «تأشيرات العمل» use 0).
 Home concept and budgets: `docs/home-creative-treatment.md` · Visa Services: `docs/visa-services-creative-treatment.md` · Visa detail
-template: `docs/visa-detail-creative-treatment.md` · «خدماتنا»: `docs/our-services-creative-treatment.md`.
+template: `docs/visa-detail-creative-treatment.md` · «خدماتنا»: `docs/our-services-creative-treatment.md` · «تأشيرات العمل»: `docs/work-creative-treatment.md`.
 
 ## What to reuse on the next pages
 
