@@ -286,9 +286,13 @@ wayszViza/
 
 ## Deploy
 
-- Now: preview builds on Vercel (`vercel.json`, every page `noindex`) for the client's review.
-- Final (after the client's approval): Namecheap — Stellar Plus, cPanel. `npm run build` → upload the CONTENTS of
-  `dist/` into `public_html/` of waysz-visa.com. `.htaccess` is included.
+- Preview: Vercel (`vercel.json`, every page `noindex`) for the client's review.
+- Live: https://waysz-visa.com on Namecheap (Stellar Plus, cPanel), an ADDON domain on the same hosting as waysz.org.
+  Deploys AUTOMATICALLY on every push to `main` via `.github/workflows/deploy.yml`: `npm ci` → `npm run build` →
+  FTPS upload of `dist/` to the addon-domain root `/home/waysttob/waysz-visa.com` (NOT `public_html`). The FTP
+  account is rooted there; secrets `FTP_SERVER` / `FTP_USERNAME` / `FTP_PASSWORD` (GitHub Actions). No manual upload.
+- `public/.htaccess` (copied into every build): HTTPS, www → non-www, 404 page, caching headers.
+- Contact form backend: still `TODO(endpoint)` (no `contact.php` yet).
 
 ## Definition of Done (every page / section)
 

@@ -50,10 +50,11 @@ pattern from the Motion Lab. Follow CLAUDE.md. Finish with npm run check = 0 err
 ```
 
 ## 4 · Deploy (Namecheap — Stellar Plus)
-1. `npm run build`
-2. cPanel → File Manager → `public_html/` → upload the **contents** of `dist/` (not the folder itself).
-3. First time only: cPanel → SSL/TLS Status → run AutoSSL for waysz-visa.com.
-`public/.htaccess` (HTTPS redirect, 404 page, caching) is included in every build.
+Automatic: every push to `main` runs `.github/workflows/deploy.yml` (`npm ci` → `npm run build` → FTPS upload
+of `dist/` to the addon-domain root `/home/waysttob/waysz-visa.com`, not `public_html`). Secrets: `FTP_SERVER`,
+`FTP_USERNAME`, `FTP_PASSWORD`. Manual re-run: GitHub → Actions → "Deploy to waysz-visa.com" → Run workflow.
+`public/.htaccess` (HTTPS, www → non-www, 404 page, caching) is included in every build.
+Vercel stays the `noindex` preview.
 
 ## 5 · Still open
 - Form destination (email) → `src/lib/forms.ts` `TODO(endpoint)`.

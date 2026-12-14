@@ -7,7 +7,7 @@ DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # Force HTTPS (activate the free SSL in cPanel first; if you ever get a redirect loop, comment these 2 lines)
+  # Force HTTPS (if you ever get a redirect loop, comment these 2 lines)
   RewriteCond %{HTTPS} off
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
   # www.waysz-visa.com → waysz-visa.com
@@ -26,7 +26,7 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  # Astro's build files have a content hash in their name (e.g. index.Dz3h8aQ1.css) → cache forever
+  # Astro's build files have a content hash in their name → cache forever
   <FilesMatch "\.[A-Za-z0-9_-]{8,}\.(js|css|woff2|woff|svg|png|jpg|jpeg|webp|avif)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
